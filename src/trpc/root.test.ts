@@ -5,7 +5,6 @@ describe('appRouter', () => {
   it('returns the health check payload', async () => {
     const caller = appRouter.createCaller(
       await createInnerTRPCContext({
-        headers: new Headers(),
         session: null,
       }),
     )

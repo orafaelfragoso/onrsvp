@@ -1,7 +1,7 @@
-import { requireSession } from '@/modules/auth/server/guards'
+import { requireUser } from '@/modules/auth/server/guards'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  await requireSession()
+  await requireUser()
 
   return children
 }

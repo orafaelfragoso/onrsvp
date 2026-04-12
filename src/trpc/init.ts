@@ -8,17 +8,17 @@ const t = initTRPC.context<TRPCContext>().create({
 })
 
 const enforceUserIsAuthed = t.middleware(({ ctx, next }) => {
-  if (!ctx.session) {
+  if (!ctx.user) {
     throw new TRPCError({
       code: 'UNAUTHORIZED',
-      message: 'Sign in required',
+      message: 'You must be signed in to access this resource.',
     })
   }
 
   return next({
     ctx: {
       ...ctx,
-      session: ctx.session,
+      user: ctx.user,
     },
   })
 })

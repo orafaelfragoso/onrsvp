@@ -1,4 +1,5 @@
 import './load-env'
+import { vi } from 'vitest'
 
 Reflect.set(process.env, 'NODE_ENV', process.env.NODE_ENV ?? 'test')
 Reflect.set(
@@ -18,3 +19,5 @@ Reflect.set(
   'NEXT_PUBLIC_APP_URL',
   process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
 )
+
+vi.mock('server-only', () => ({}))

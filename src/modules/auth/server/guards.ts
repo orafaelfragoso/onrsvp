@@ -1,15 +1,24 @@
+import 'server-only'
+
 import { redirect } from 'next/navigation'
 
-import type { AppSession } from '@/shared/types/auth'
+import { SIGN_IN_PATH } from '../lib/constants'
+import type { AuthUser } from '../lib/types'
 
-import { assertSession, getAuthSession } from './session'
+import { getAuthSession } from './session'
 
-export async function requireSession(): Promise<AppSession> {
+export async function requireUser(): Promise<AuthUser> {
   const session = await getAuthSession()
 
-  if (!session) {
-    redirect('/auth/sign-in')
+  if (!session?.user) {
+    redirect(SIGN_IN_PATH)
   }
 
-  return assertSession(session)
+  return session.user
+}
+
+export async function getOptionalUser(): Promise<AuthUser | null> {
+  const session = await getAuthSession()
+
+  return session?.user ?? null
 }

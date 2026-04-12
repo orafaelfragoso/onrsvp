@@ -1,26 +1,19 @@
-import type { Session } from 'better-auth'
-
+import type { AuthSession } from '@/modules/auth/lib/types'
 import { getAuthSession } from '@/modules/auth/server/session'
 import { prisma } from '@/shared/db/client'
 
-export async function createInnerTRPCContext(opts?: {
-  headers?: Headers
-  session?: Session | null
-}) {
-  const requestHeaders = opts?.headers ?? new Headers()
+export async function createInnerTRPCContext(opts?: { session?: AuthSession }) {
   const session = opts && 'session' in opts ? opts.session : await getAuthSession()
 
   return {
     db: prisma,
-    headers: requestHeaders,
     session,
+    user: session?.user ?? null,
   }
 }
 
-export async function createTRPCContext(opts: { headers: Headers }) {
-  return createInnerTRPCContext({
-    headers: opts.headers,
-  })
+export async function createTRPCContext() {
+  return createInnerTRPCContext()
 }
 
 export type TRPCContext = Awaited<ReturnType<typeof createInnerTRPCContext>>

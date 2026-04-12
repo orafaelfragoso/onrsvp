@@ -1,19 +1,14 @@
-import { headers } from 'next/headers'
+import 'server-only'
 
-import type { AppSession, AuthSession } from '@/shared/types/auth'
+import { headers } from 'next/headers'
+import { cache } from 'react'
+
+import type { AuthSession } from '../lib/types'
 
 import { auth } from './auth'
 
-export async function getAuthSession(): Promise<AuthSession> {
+export const getAuthSession = cache(async (): Promise<AuthSession> => {
   return auth.api.getSession({
     headers: await headers(),
   })
-}
-
-export function assertSession(session: AuthSession): AppSession {
-  if (!session) {
-    throw new Error('Session required')
-  }
-
-  return session
-}
+})
