@@ -37,6 +37,25 @@ ensure_dependencies() {
   require_command lsof
 }
 
+install_dependencies() {
+  if [[ -f "$ROOT_DIR/bun.lock" ]]; then
+    (cd "$ROOT_DIR" && bun install --frozen-lockfile --ignore-scripts)
+  else
+    (cd "$ROOT_DIR" && bun install --ignore-scripts)
+  fi
+
+  if [[ ! -x "$ROOT_DIR/node_modules/.bin/prisma" ]]; then
+    printf 'Local Prisma CLI missing after bun install\n' >&2
+    exit 1
+  fi
+}
+
+run_local_prisma() {
+  local prisma_command="$1"
+
+  (cd "$ROOT_DIR" && ./node_modules/.bin/prisma $prisma_command)
+}
+
 run_psql() {
   local sql="$1"
 
@@ -57,6 +76,7 @@ ensure_postgres_running() {
 
 current_slug() {
   local branch_name
+  local parent_dir_name
   branch_name="$(git -C "$ROOT_DIR" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 
   if [[ -z "$branch_name" ]]; then
@@ -64,7 +84,8 @@ current_slug() {
   fi
 
   if [[ -z "$branch_name" || "$branch_name" == 'HEAD' ]]; then
-    branch_name="$(basename "$ROOT_DIR")"
+    parent_dir_name="$(basename "$(dirname "$ROOT_DIR")")"
+    branch_name="${parent_dir_name}_$(basename "$ROOT_DIR")"
   fi
 
   printf '%s' "$branch_name" \
@@ -261,10 +282,12 @@ init_worktree() {
   write_env_file "$database_url" "$shadow_database_url" "$app_port" "$auth_secret"
   read_env_file
 
+  install_dependencies
   ensure_database_exists "$main_database_name"
   ensure_database_exists "$shadow_database_name"
 
-  (cd "$ROOT_DIR" && bun run db:generate && bun run db:push)
+  run_local_prisma 'generate'
+  run_local_prisma 'db push'
 
   cat <<EOF
 Initialized worktree.

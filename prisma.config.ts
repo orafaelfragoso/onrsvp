@@ -1,11 +1,6 @@
 import './load-env'
 
-import { defineConfig, env } from 'prisma/config'
-
-type PrismaEnv = {
-  DATABASE_URL: string
-  SHADOW_DATABASE_URL?: string
-}
+import { defineConfig } from 'prisma/config'
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -14,7 +9,7 @@ export default defineConfig({
     seed: 'bun run prisma/seed.ts',
   },
   datasource: {
-    url: env<PrismaEnv>('DATABASE_URL'),
+    url: process.env.DATABASE_URL,
     shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL,
   },
 })
