@@ -5,7 +5,7 @@ import './globals.css'
 import { Inter } from 'next/font/google'
 import { cn } from '@/shared/lib/utils'
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
 
 export const metadata: Metadata = {
   title: 'onrsvp',
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={cn('font-sans', "font-sans", inter.variable)}>
+    <html lang="en" className={cn('font-sans', 'font-sans', inter.variable)}>
       <body className="bg-neutral-950 text-neutral-50 antialiased">
         <Providers>{children}</Providers>
       </body>
