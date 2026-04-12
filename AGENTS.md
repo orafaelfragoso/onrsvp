@@ -42,3 +42,5 @@
 
 ## Style Source Of Truth
 - Formatting/linting preferences come from `biome.json`: 2 spaces, single quotes in JS/TS, double quotes in JSX, semicolons omitted, trailing commas enabled.
+
+@RTK.md
