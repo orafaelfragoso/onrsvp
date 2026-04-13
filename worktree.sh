@@ -168,6 +168,12 @@ extract_port_from_url() {
   fi
 }
 
+validate_port() {
+  local port="$1"
+
+  [[ "$port" =~ ^[0-9]+$ ]] && (( 10#$port >= 1 && 10#$port <= 65535 ))
+}
+
 ensure_database_exists() {
   local database_name="$1"
   local exists
@@ -201,6 +207,7 @@ write_env_file() {
 DATABASE_URL="$database_url"
 SHADOW_DATABASE_URL="$shadow_database_url"
 BETTER_AUTH_SECRET="$auth_secret"
+PORT="$app_port"
 BETTER_AUTH_URL="http://localhost:$app_port"
 NEXT_PUBLIC_APP_URL="http://localhost:$app_port"
 EOF
@@ -214,8 +221,10 @@ init_worktree() {
   local shadow_database_url
   local app_port
   local auth_secret
+  local existing_port="${PORT:-}"
   local existing_better_auth_url="${BETTER_AUTH_URL:-}"
   local existing_public_app_url="${NEXT_PUBLIC_APP_URL:-}"
+  local url_port=''
 
   slug="$(current_slug)"
 
@@ -254,16 +263,32 @@ init_worktree() {
     exit 1
   fi
 
+  if [[ -n "$existing_port" ]] && ! validate_port "$existing_port"; then
+    printf 'Invalid PORT in %s\n' "$ENV_FILE" >&2
+    exit 1
+  fi
+
   if [[ -n "$existing_better_auth_url" ]]; then
-    if ! app_port="$(extract_port_from_url "$existing_better_auth_url")"; then
+    if ! url_port="$(extract_port_from_url "$existing_better_auth_url")"; then
       printf 'Invalid BETTER_AUTH_URL in %s\n' "$ENV_FILE" >&2
       exit 1
     fi
   elif [[ -n "$existing_public_app_url" ]]; then
-    if ! app_port="$(extract_port_from_url "$existing_public_app_url")"; then
+    if ! url_port="$(extract_port_from_url "$existing_public_app_url")"; then
       printf 'Invalid NEXT_PUBLIC_APP_URL in %s\n' "$ENV_FILE" >&2
       exit 1
     fi
+  fi
+
+  if [[ -n "$existing_port" && -n "$url_port" && "$existing_port" != "$url_port" ]]; then
+    printf 'PORT, BETTER_AUTH_URL, and NEXT_PUBLIC_APP_URL must agree in %s\n' "$ENV_FILE" >&2
+    exit 1
+  fi
+
+  if [[ -n "$existing_port" ]]; then
+    app_port="$existing_port"
+  elif [[ -n "$url_port" ]]; then
+    app_port="$url_port"
   else
     app_port="$(pick_port "$slug")"
   fi

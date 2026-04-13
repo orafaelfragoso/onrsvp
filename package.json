@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "sh -ac 'set -a; [ -f ./.env ] && . ./.env; [ -f ./.env.local ] && . ./.env.local; [ -f ./.env.worktree.local ] && . ./.env.worktree.local; set +a; exec next dev --port \"${PORT:-3000}\" \"$@\"' --",
     "build": "next build",
     "postinstall": "prisma generate",
     "start": "next start",
