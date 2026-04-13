@@ -15,6 +15,7 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   accounts      Account[]
+  events        Event[]
   sessions      Session[]
 }
 
@@ -62,4 +63,71 @@ model Verification {
 
   @@index([identifier])
   @@unique([identifier, value])
+}
+
+model Event {
+  id           String        @id @default(cuid())
+  organizerId  String
+  title        String
+  description  String
+  startsAt     DateTime
+  location     String
+  capacity     Int?
+  shareSlug    String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  organizer    User          @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  rsvps        Rsvp[]
+  activityLogs ActivityLog[]
+
+  @@index([organizerId])
+  @@index([startsAt])
+}
+
+model Rsvp {
+  id           String      @id @default(cuid())
+  eventId      String
+  guestName    String
+  guestEmail   String
+  status       RsvpStatus
+  checkInCode  String?     @unique
+  checkedInAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  event        Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  activityLogs ActivityLog[]
+
+  @@unique([eventId, guestEmail])
+  @@index([eventId])
+}
+
+model ActivityLog {
+  id         String            @id @default(cuid())
+  eventId    String
+  rsvpId     String?
+  actorType  ActivityActorType
+  action     ActivityAction
+  metadata   Json?
+  createdAt  DateTime          @default(now())
+  event      Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  rsvp       Rsvp?             @relation(fields: [rsvpId], references: [id], onDelete: SetNull)
+
+  @@index([eventId])
+}
+
+enum RsvpStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum ActivityActorType {
+  GUEST
+  ORGANIZER
+  SYSTEM
+}
+
+enum ActivityAction {
+  RSVP_CONFIRMED
+  RSVP_CANCELLED
+  RSVP_CHECKED_IN
 }

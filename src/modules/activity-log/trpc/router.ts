@@ -1,7 +1,9 @@
-import { createTRPCRouter, publicProcedure } from '@/trpc/init'
+import { createTRPCRouter, protectedProcedure } from '@/trpc/init'
+import { listActivityLogByEventSchema } from '../lib/schemas'
+import { listActivityLogByEvent } from '../server/service'
 
 export const activityLogRouter = createTRPCRouter({
-  health: publicProcedure.query(() => ({
-    ok: true,
-  })),
+  listByEvent: protectedProcedure
+    .input(listActivityLogByEventSchema)
+    .query(({ ctx, input }) => listActivityLogByEvent(ctx.db, ctx.user.id, input.eventId)),
 })

@@ -13,13 +13,15 @@ const INITIAL_DIMENSION = { width: 320, height: 200 } as const
 type TooltipNameType = number | string
 
 function getPayloadKey(item: {
-  dataKey?: string | number
-  name?: string | number
-  value?: string | number
+  dataKey?: unknown
+  name?: unknown
+  value?: unknown
   color?: string
 }) {
   return [item.dataKey, item.name, item.value, item.color]
-    .filter((value) => value != null)
+    .filter(
+      (value): value is string | number => typeof value === 'string' || typeof value === 'number',
+    )
     .join(':')
 }
 
