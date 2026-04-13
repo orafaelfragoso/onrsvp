@@ -1,8 +1,5 @@
-import { DashboardSessionCard } from '@/modules/auth/components/dashboard-session-card'
-import { requireUser } from '@/modules/auth/server/guards'
+import { DashboardHomePage } from '@/modules/dashboard/components/dashboard-pages'
 
-export default async function DashboardPage() {
-  const user = await requireUser()
-
-  return <DashboardSessionCard user={user} />
+export default function Page() {
+  return <DashboardHomePage />
 }

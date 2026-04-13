@@ -1,7 +1,8 @@
 import { requireUser } from '@/modules/auth/server/guards'
+import { DashboardShell } from '@/modules/dashboard/components/dashboard-shell'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  await requireUser()
+  const user = await requireUser()
 
-  return children
+  return <DashboardShell user={user}>{children}</DashboardShell>
 }
