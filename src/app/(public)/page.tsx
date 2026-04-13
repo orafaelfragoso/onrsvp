@@ -1,3 +1,5 @@
+import { EventsLandingPage } from '@/modules/events/components/events-landing-page'
+
 export default function HomePage() {
-  return <main className="min-h-screen" />
+  return <EventsLandingPage />
 }
