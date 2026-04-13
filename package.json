@@ -9,7 +9,7 @@
     "start": "next start",
     "typecheck": "bunx tsc --noEmit",
     "lint": "biome check .",
-    "format": "biome format --write .",
+    "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "prisma generate",

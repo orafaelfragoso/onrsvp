@@ -1,4 +1,14 @@
 {
+  "lsp": {
+    "tailwindcss-language-server": {
+      "settings": {
+        "classFunctions": ["cva", "cx"],
+        "experimental": {
+          "classRegex": ["[cls|className]\\s\\:\\=\\s\"([^\"]*)"]
+        }
+      }
+    }
+  },
   "languages": {
     "JavaScript": {
       "formatter": { "language_server": { "name": "biome" } },
@@ -31,6 +41,7 @@
       "formatter": { "language_server": { "name": "biome" } }
     },
     "CSS": {
+      "language_servers": ["tailwindcss-intellisense-css", "!vscode-css-language-server", "biome"],
       "formatter": { "language_server": { "name": "biome" } },
       "code_actions_on_format": {
         "source.fixAll.biome": true,

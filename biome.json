@@ -5,6 +5,10 @@
     "clientKind": "git",
     "useIgnoreFile": true
   },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**/*.{js,jsx,ts,tsx,json}"]
+  },
   "formatter": {
     "enabled": true,
     "formatWithErrors": false,
@@ -22,7 +26,8 @@
       "quoteProperties": "asNeeded",
       "semicolons": "asNeeded",
       "trailingCommas": "all"
-    }
+    },
+    "jsxRuntime": "transparent"
   },
   "json": {
     "formatter": {
