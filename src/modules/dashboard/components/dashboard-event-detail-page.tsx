@@ -17,6 +17,7 @@ import {
   formatRelativeDate,
   formatRsvpStatus,
 } from '../lib/presentation'
+import { EventCheckInDrawer } from './event-check-in-drawer'
 
 function DetailMetricCard({ label, value, note }: { label: string; value: string; note: string }) {
   return (
@@ -44,13 +45,16 @@ export function DashboardEventDetailPage({ detail }: { detail: DashboardEventDet
               <CardTitle>{event.title}</CardTitle>
               <CardDescription>{event.description}</CardDescription>
             </div>
-            <Button
-              render={<Link href={`/dashboard/events/${event.id}/edit`} />}
-              nativeButton={false}
-              variant="outline"
-            >
-              Edit Event
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <EventCheckInDrawer eventId={event.id} eventTitle={event.title} />
+              <Button
+                render={<Link href={`/dashboard/events/${event.id}/edit`} />}
+                nativeButton={false}
+                variant="outline"
+              >
+                Edit Event
+              </Button>
+            </div>
           </div>
         </CardHeader>
       </Card>

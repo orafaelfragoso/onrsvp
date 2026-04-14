@@ -5,6 +5,10 @@ import { render, screen } from '@testing-library/react'
 import { DashboardEventDetailPage } from '@/modules/dashboard/components/dashboard-event-detail-page'
 import type { DashboardEventDetail } from '@/modules/dashboard/server/service'
 
+vi.mock('@/modules/dashboard/components/event-check-in-drawer', () => ({
+  EventCheckInDrawer: () => <button type="button">Check in guest</button>,
+}))
+
 vi.mock('next/link', () => ({
   default: ({
     children,
@@ -77,6 +81,7 @@ describe('DashboardEventDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Edit Event' }).getAttribute('href')).toBe(
       '/dashboard/events/evt_1/edit',
     )
+    expect(screen.getByRole('button', { name: 'Check in guest' })).toBeTruthy()
   })
 
   it('renders empty states when there are no rsvps or activity', () => {
