@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={cn('font-sans', 'font-sans', 'font-sans', inter.variable)}>
-      <body className="bg-neutral-950 text-neutral-50 antialiased">
+    <html lang="en" suppressHydrationWarning className={cn('font-sans', inter.variable)}>
+      <body className="bg-background text-foreground antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

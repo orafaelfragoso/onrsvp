@@ -6,6 +6,9 @@ import { EventsLandingPage } from '@/modules/events/components/events-landing-pa
 import type { PublicEventListItem } from '@/modules/events/server/service'
 import { formatEventDateTime } from '@/shared/lib/event-presentation'
 
+const setTheme = vi.fn()
+const useThemeMock = vi.fn()
+
 const events: PublicEventListItem[] = [
   {
     id: 'evt-harbor-rooftop-dinner',
@@ -45,16 +48,30 @@ vi.mock('next/link', () => ({
   ),
 }))
 
+vi.mock('next-themes', () => ({
+  useTheme: () => useThemeMock(),
+}))
+
 describe('EventsLandingPage', () => {
+  beforeEach(() => {
+    setTheme.mockReset()
+    useThemeMock.mockReturnValue({
+      resolvedTheme: 'dark',
+      setTheme,
+    })
+  })
+
   it('renders one text logo and auth CTAs', () => {
     render(<EventsLandingPage events={events} />)
 
     const signInCTA = screen.getByRole('button', { name: 'Sign in' })
     const signUpCTA = screen.getByRole('button', { name: 'Sign up' })
+    const themeButton = screen.getByRole('button', { name: 'Switch to light mode' })
 
     expect(screen.getAllByText('OnRSVP')).toHaveLength(1)
     expect(signInCTA.getAttribute('href')).toBe('/auth/sign-in')
     expect(signUpCTA.getAttribute('href')).toBe('/auth/sign-up')
+    expect(themeButton).toBeTruthy()
   })
 
   it('renders server-provided events with key content', () => {
@@ -87,5 +104,15 @@ describe('EventsLandingPage', () => {
 
     expect(screen.getByText('No events are open yet')).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'RSVP now' })).toBeNull()
+  })
+
+  it('toggles the landing page theme button to light mode', () => {
+    render(<EventsLandingPage events={events} />)
+
+    const themeButton = screen.getByRole('button', { name: 'Switch to light mode' })
+
+    themeButton.click()
+
+    expect(setTheme).toHaveBeenCalledWith('light')
   })
 })

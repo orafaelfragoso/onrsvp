@@ -1,6 +1,6 @@
 import Link from 'next/link'
-
 import type { PublicEventListItem } from '@/modules/events/server/service'
+import { ThemeToggle } from '@/shared/components/theme-toggle'
 import { Button } from '@/shared/components/ui/button'
 import {
   Card,
@@ -22,6 +22,7 @@ export function EventsLandingPage({ events }: { events: PublicEventListItem[] })
               OnRSVP
             </Link>
             <div className="flex items-center gap-2">
+              <ThemeToggle />
               <Button variant="ghost" nativeButton={false} render={<Link href="/auth/sign-in" />}>
                 Sign in
               </Button>

@@ -4,6 +4,7 @@ import { RiExpandUpDownLine, RiLogoutBoxLine } from '@remixicon/react'
 
 import { useSignOut } from '@/modules/auth/hooks/use-sign-out'
 import type { AuthUser } from '@/modules/auth/lib/types'
+import { ThemeToggle } from '@/shared/components/theme-toggle'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar'
 import {
   DropdownMenu,
@@ -69,6 +70,10 @@ export function NavUser({ user }: { user: AuthUser }) {
                   </div>
                 </div>
               </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <ThemeToggle variant="menu" />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
