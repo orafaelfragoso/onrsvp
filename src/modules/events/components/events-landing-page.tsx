@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { PublicEventListItem } from '@/modules/events/server/service'
-import { ThemeToggle } from '@/shared/components/theme-toggle'
 import { Button } from '@/shared/components/ui/button'
 import {
   Card,
@@ -12,28 +11,14 @@ import {
 } from '@/shared/components/ui/card'
 import { formatRemainingCapacity } from '@/shared/lib/event-presentation'
 import { formatEventDateTime } from '@/shared/lib/event-time'
+import { PublicNavigation } from './public-navigation'
 
 export function EventsLandingPage({ events }: { events: PublicEventListItem[] }) {
   return (
     <main className="min-h-svh bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-6 md:px-10 md:py-10">
-        <header className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="font-heading text-lg font-semibold tracking-tight">
-              OnRSVP
-            </Link>
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <Button variant="ghost" nativeButton={false} render={<Link href="/auth/sign-in" />}>
-                Sign in
-              </Button>
-              <Button nativeButton={false} render={<Link href="/auth/sign-up" />}>
-                Sign up
-              </Button>
-            </div>
-          </div>
-        </header>
+      <PublicNavigation />
 
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10 md:px-10 md:py-12">
         <section className="flex flex-col gap-3">
           <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Events worth showing up for

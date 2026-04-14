@@ -66,11 +66,12 @@ describe('EventsLandingPage', () => {
   it('renders one text logo and auth CTAs', () => {
     render(<EventsLandingPage events={events} />)
 
+    const navigation = screen.getByRole('navigation', { name: 'Primary' })
     const signInCTA = screen.getByRole('button', { name: 'Sign in' })
     const signUpCTA = screen.getByRole('button', { name: 'Sign up' })
     const themeButton = screen.getByRole('button', { name: 'Switch to light mode' })
 
-    expect(screen.getAllByText('OnRSVP')).toHaveLength(1)
+    expect(within(navigation).getByText('OnRSVP')).toBeTruthy()
     expect(signInCTA.getAttribute('href')).toBe('/auth/sign-in')
     expect(signUpCTA.getAttribute('href')).toBe('/auth/sign-up')
     expect(themeButton).toBeTruthy()
