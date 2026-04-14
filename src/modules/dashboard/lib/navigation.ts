@@ -40,6 +40,14 @@ export function getDashboardPageMeta(pathname: string) {
     }
   }
 
+  if (pathname.match(/^\/dashboard\/events\/[^/]+\/edit$/)) {
+    return {
+      eyebrow: 'Events',
+      title: 'Edit Event',
+      description: 'Update event details, timing, and capacity.',
+    }
+  }
+
   if (pathname.startsWith('/dashboard/events/')) {
     return {
       eyebrow: 'Events',

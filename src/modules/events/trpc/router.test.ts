@@ -28,6 +28,7 @@ describe('eventsRouter', () => {
       id: organizerEvent.id,
       organizerId: organizer.id,
       rsvpCount: 2,
+      confirmedCount: 2,
       checkedInCount: 1,
     })
   })

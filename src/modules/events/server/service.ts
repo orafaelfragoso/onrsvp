@@ -114,29 +114,25 @@ export async function listEventsByOrganizer(db: PrismaClient, organizerId: strin
       },
     ],
     include: {
-      _count: {
-        select: {
-          rsvps: true,
-        },
-      },
       rsvps: {
-        where: {
-          checkedInAt: {
-            not: null,
-          },
-        },
         select: {
-          id: true,
+          status: true,
+          checkedInAt: true,
         },
       },
     },
   })
 
-  return events.map(({ _count, rsvps, ...event }) => ({
-    ...event,
-    rsvpCount: _count.rsvps,
-    checkedInCount: rsvps.length,
-  }))
+  return events.map(({ rsvps, ...event }) => {
+    const counts = buildRsvpCounts(rsvps)
+
+    return {
+      ...event,
+      rsvpCount: counts.totalRsvps,
+      confirmedCount: counts.confirmedRsvps,
+      checkedInCount: counts.checkedInRsvps,
+    }
+  })
 }
 
 export async function listPublicUpcomingEvents(
