@@ -6,14 +6,17 @@ import { addDays } from 'date-fns'
 import { vi } from 'vitest'
 
 import type { AuthSession } from '@/modules/auth/lib/types'
+import { assertSafeTestDatabaseUrl, resolveTestDatabaseUrl } from './src/shared/db/url'
 
-Reflect.set(process.env, 'NODE_ENV', process.env.NODE_ENV ?? 'test')
-Reflect.set(
-  process.env,
-  'DATABASE_URL',
-  process.env.DATABASE_URL ??
-    'postgresql://postgres:postgres@localhost:5432/onrsvp_test?schema=public',
-)
+const testDatabaseUrl = resolveTestDatabaseUrl(process.env)
+
+assertSafeTestDatabaseUrl({
+  databaseUrl: process.env.DATABASE_URL,
+  testDatabaseUrl,
+})
+
+Reflect.set(process.env, 'NODE_ENV', 'test')
+Reflect.set(process.env, 'DATABASE_URL', testDatabaseUrl)
 Reflect.set(
   process.env,
   'BETTER_AUTH_SECRET',

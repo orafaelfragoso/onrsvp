@@ -149,13 +149,13 @@ extract_database_name() {
 validate_database_name() {
   local database_name="$1"
 
-  [[ "$database_name" =~ ^${DB_PREFIX}[a-z0-9_]+(_shadow)?$ ]]
+  [[ "$database_name" =~ ^${DB_PREFIX}[a-z0-9_]+(_test)?(_shadow)?$ ]]
 }
 
 validate_database_url() {
   local database_url="$1"
 
-  [[ "$database_url" =~ ^${POSTGRES_URL_PREFIX//\//\/}/${DB_PREFIX}[a-z0-9_]+(_shadow)?\?schema=public$ ]]
+  [[ "$database_url" =~ ^${POSTGRES_URL_PREFIX//\//\/}/${DB_PREFIX}[a-z0-9_]+(_test)?(_shadow)?\?schema=public$ ]]
 }
 
 extract_port_from_url() {
@@ -199,12 +199,14 @@ drop_database_if_exists() {
 
 write_env_file() {
   local database_url="$1"
-  local shadow_database_url="$2"
-  local app_port="$3"
-  local auth_secret="$4"
+  local test_database_url="$2"
+  local shadow_database_url="$3"
+  local app_port="$4"
+  local auth_secret="$5"
 
   cat >"$ENV_FILE" <<EOF
 DATABASE_URL="$database_url"
+TEST_DATABASE_URL="$test_database_url"
 SHADOW_DATABASE_URL="$shadow_database_url"
 BETTER_AUTH_SECRET="$auth_secret"
 PORT="$app_port"
@@ -216,8 +218,10 @@ EOF
 init_worktree() {
   local slug
   local main_database_name
+  local test_database_name
   local shadow_database_name
   local database_url
+  local test_database_url
   local shadow_database_url
   local app_port
   local auth_secret
@@ -234,8 +238,10 @@ init_worktree() {
   fi
 
   main_database_name="${DB_PREFIX}${slug}"
+  test_database_name="${main_database_name}_test"
   shadow_database_name="${main_database_name}_shadow"
   database_url="$(database_url_for "$main_database_name")"
+  test_database_url="$(database_url_for "$test_database_name")"
   shadow_database_url="$(database_url_for "$shadow_database_name")"
 
   if [[ -n "${DATABASE_URL:-}" ]]; then
@@ -256,6 +262,16 @@ init_worktree() {
 
     shadow_database_url="$SHADOW_DATABASE_URL"
     shadow_database_name="$(extract_database_name "$SHADOW_DATABASE_URL")"
+  fi
+
+  if [[ -n "${TEST_DATABASE_URL:-}" ]]; then
+    if ! validate_database_url "$TEST_DATABASE_URL"; then
+      printf 'Refusing to use unmanaged TEST_DATABASE_URL in %s\n' "$ENV_FILE" >&2
+      exit 1
+    fi
+
+    test_database_url="$TEST_DATABASE_URL"
+    test_database_name="$(extract_database_name "$TEST_DATABASE_URL")"
   fi
 
   if [[ -n "$existing_better_auth_url" && -n "$existing_public_app_url" && "$existing_better_auth_url" != "$existing_public_app_url" ]]; then
@@ -304,11 +320,12 @@ init_worktree() {
 
   auth_secret="${BETTER_AUTH_SECRET:-development-secret-that-is-at-least-thirty-two-characters}"
 
-  write_env_file "$database_url" "$shadow_database_url" "$app_port" "$auth_secret"
+  write_env_file "$database_url" "$test_database_url" "$shadow_database_url" "$app_port" "$auth_secret"
   read_env_file
 
   install_dependencies
   ensure_database_exists "$main_database_name"
+  ensure_database_exists "$test_database_name"
   ensure_database_exists "$shadow_database_name"
 
   run_local_prisma 'generate'
@@ -318,6 +335,7 @@ init_worktree() {
 Initialized worktree.
 Slug: $slug
 Database: $main_database_name
+Test database: $test_database_name
 Shadow database: $shadow_database_name
 App URL: http://localhost:$app_port
 Env file: $ENV_FILE
@@ -329,40 +347,48 @@ destroy_worktree() {
   local database_url
   local shadow_database_url
   local main_database_name
+  local test_database_url
+  local test_database_name
   local shadow_database_name
 
   slug="$(current_slug)"
   database_url="$(database_url_for "${DB_PREFIX}${slug}")"
+  test_database_url="$(database_url_for "${DB_PREFIX}${slug}_test")"
   shadow_database_url="$(database_url_for "${DB_PREFIX}${slug}_shadow")"
 
   if [[ -f "$ENV_FILE" ]]; then
     read_env_file
     database_url="${DATABASE_URL:-$database_url}"
+    test_database_url="${TEST_DATABASE_URL:-$test_database_url}"
     shadow_database_url="${SHADOW_DATABASE_URL:-$shadow_database_url}"
   fi
 
-  if ! validate_database_url "$database_url" || ! validate_database_url "$shadow_database_url"; then
+  if ! validate_database_url "$database_url" || ! validate_database_url "$test_database_url" || ! validate_database_url "$shadow_database_url"; then
     printf 'Refusing to drop unmanaged databases\n' >&2
     exit 1
   fi
 
   main_database_name="$(extract_database_name "$database_url")"
+  test_database_name="$(extract_database_name "$test_database_url")"
   shadow_database_name="$(extract_database_name "$shadow_database_url")"
 
-  if ! validate_database_name "$main_database_name" || ! validate_database_name "$shadow_database_name"; then
+  if ! validate_database_name "$main_database_name" || ! validate_database_name "$test_database_name" || ! validate_database_name "$shadow_database_name"; then
     printf 'Refusing to drop unmanaged databases\n' >&2
     exit 1
   fi
 
   terminate_database_connections "$shadow_database_name"
+  terminate_database_connections "$test_database_name"
   terminate_database_connections "$main_database_name"
   drop_database_if_exists "$shadow_database_name"
+  drop_database_if_exists "$test_database_name"
   drop_database_if_exists "$main_database_name"
   rm -f "$ENV_FILE"
 
   cat <<EOF
 Destroyed worktree resources.
 Database: $main_database_name
+Test database: $test_database_name
 Shadow database: $shadow_database_name
 Removed: $ENV_FILE
 EOF
