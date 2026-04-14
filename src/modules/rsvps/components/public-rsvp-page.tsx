@@ -3,11 +3,8 @@ import Link from 'next/link'
 import type { PublicRsvpEvent } from '@/modules/rsvps/server/service'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
-import {
-  formatCapacitySummary,
-  formatEventDateTime,
-  formatRemainingCapacity,
-} from '@/shared/lib/event-presentation'
+import { formatCapacitySummary, formatRemainingCapacity } from '@/shared/lib/event-presentation'
+import { formatEventDateTime } from '@/shared/lib/event-time'
 
 import { PublicRsvpForm } from './public-rsvp-form'
 
@@ -48,7 +45,7 @@ export function PublicRsvpPage({ event }: { event: PublicRsvpEvent }) {
                     Starts
                   </div>
                   <div className="text-sm text-foreground">
-                    {formatEventDateTime(event.startsAt)}
+                    {formatEventDateTime(event.startsAt, event.timezone)}
                   </div>
                 </div>
                 <div className="space-y-1">

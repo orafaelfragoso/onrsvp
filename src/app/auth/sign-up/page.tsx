@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation'
 
+import { SignupForm } from '@/modules/auth/components/signup-form'
 import { sanitizeCallbackURL } from '@/modules/auth/lib/callback-url'
 import { getOptionalUser } from '@/modules/auth/server/guards'
-import { SignupForm } from '@/shared/components/signup-form'
 
 export default async function SignUpPage({
   searchParams,

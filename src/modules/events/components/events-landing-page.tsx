@@ -10,7 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card'
-import { formatEventDateTime, formatRemainingCapacity } from '@/shared/lib/event-presentation'
+import { formatRemainingCapacity } from '@/shared/lib/event-presentation'
+import { formatEventDateTime } from '@/shared/lib/event-time'
 
 export function EventsLandingPage({ events }: { events: PublicEventListItem[] }) {
   return (
@@ -64,7 +65,7 @@ export function EventsLandingPage({ events }: { events: PublicEventListItem[] })
                     </CardHeader>
                     <CardContent className="flex flex-col gap-3">
                       <div className="text-sm text-muted-foreground">
-                        {formatEventDateTime(event.startsAt)}
+                        {formatEventDateTime(event.startsAt, event.timezone)}
                       </div>
                       <div className="text-sm text-muted-foreground">{event.location}</div>
                     </CardContent>

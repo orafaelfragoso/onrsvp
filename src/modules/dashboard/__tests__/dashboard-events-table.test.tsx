@@ -45,6 +45,7 @@ function buildEvent(overrides: Partial<DashboardEventsListItem> = {}): Dashboard
     title: 'Launch dinner',
     description: 'Invite-only dinner.',
     startsAt: new Date('2026-06-10T19:00:00.000Z'),
+    timezone: 'America/Sao_Paulo',
     location: 'Sao Paulo, SP',
     capacity: 20,
     shareSlug: 'launch-dinner-123456',
@@ -127,5 +128,26 @@ describe('DashboardEventsTable', () => {
     await waitFor(() => {
       expect(screen.getByText('Delete failed.')).toBeTruthy()
     })
+  })
+
+  it('renders fresh rows when server props change', () => {
+    const { rerender } = render(
+      <DashboardEventsTable initialEvents={[buildEvent()]} now="2026-06-01T00:00:00.000Z" />,
+    )
+
+    rerender(
+      <DashboardEventsTable
+        initialEvents={[
+          buildEvent({
+            id: 'evt_2',
+            title: 'Investor breakfast',
+          }),
+        ]}
+        now="2026-06-01T00:00:00.000Z"
+      />,
+    )
+
+    expect(screen.queryByText('Launch dinner')).toBeNull()
+    expect(screen.getByText('Investor breakfast')).toBeTruthy()
   })
 })

@@ -41,6 +41,7 @@ describe('eventsRouter', () => {
       title: 'Founders Dinner',
       description: 'An invite-only dinner',
       startsAt: new Date('2026-07-01T19:00:00.000Z'),
+      timezone: 'America/Sao_Paulo',
       location: 'Rooftop',
       capacity: 24,
     })
@@ -67,6 +68,7 @@ describe('eventsRouter', () => {
         title: 'Updated',
         description: 'Updated description',
         startsAt: new Date('2026-08-01T19:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
         location: 'Updated venue',
         capacity: null,
       }),

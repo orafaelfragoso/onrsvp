@@ -71,6 +71,7 @@ model Event {
   title        String
   description  String
   startsAt     DateTime
+  timezone     String
   location     String
   capacity     Int?
   shareSlug    String        @unique

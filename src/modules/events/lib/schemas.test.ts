@@ -9,6 +9,7 @@ describe('event schemas', () => {
         title: 'Launch Party',
         description: 'Celebrate the release',
         startsAt,
+        timezone: 'America/Sao_Paulo',
         location: 'Main Hall',
         capacity: 50,
       }),
@@ -16,6 +17,7 @@ describe('event schemas', () => {
       title: 'Launch Party',
       description: 'Celebrate the release',
       startsAt,
+      timezone: 'America/Sao_Paulo',
       location: 'Main Hall',
       capacity: 50,
     })
@@ -26,6 +28,7 @@ describe('event schemas', () => {
         title: 'Launch Party',
         description: 'Celebrate the release',
         startsAt,
+        timezone: 'America/Sao_Paulo',
         location: 'Main Hall',
         capacity: null,
       }),
@@ -40,6 +43,7 @@ describe('event schemas', () => {
       title: '   ',
       description: '   ',
       startsAt: new Date('2026-06-01T18:00:00.000Z'),
+      timezone: 'America/Sao_Paulo',
       location: '   ',
       capacity: null,
     })
@@ -56,6 +60,7 @@ describe('event schemas', () => {
         title: 'Launch Party',
         description: 'Celebrate the release',
         startsAt: new Date('2026-06-01T18:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
         location: 'Main Hall',
         capacity: 0,
       }).success,
@@ -66,9 +71,25 @@ describe('event schemas', () => {
         title: 'Launch Party',
         description: 'Celebrate the release',
         startsAt: new Date('2026-06-01T18:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
         location: 'Main Hall',
         capacity: -5,
       }).success,
     ).toBe(false)
+  })
+
+  it('converts datetime-local strings into UTC using the provided time zone', () => {
+    expect(
+      createEventSchema
+        .parse({
+          title: 'Launch Party',
+          description: 'Celebrate the release',
+          startsAt: '2026-06-01T18:00',
+          timezone: 'America/Sao_Paulo',
+          location: 'Main Hall',
+          capacity: 50,
+        })
+        .startsAt.toISOString(),
+    ).toBe('2026-06-01T21:00:00.000Z')
   })
 })

@@ -3,7 +3,7 @@
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert'
 import { Button } from '@/shared/components/ui/button'
@@ -24,6 +24,11 @@ import {
 } from '@/shared/components/ui/field'
 import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
+import {
+  DEFAULT_EVENT_TIMEZONE,
+  getBrowserEventTimeZone,
+  getEventTimeZoneOptions,
+} from '@/shared/lib/event-time'
 import { useTRPCClient } from '@/trpc/react'
 
 import {
@@ -49,6 +54,7 @@ export function EventForm({
   const [fieldErrors, setFieldErrors] = useState<EventFormFieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isPending, setIsPending] = useState(false)
+  const [timeZoneOptions] = useState(() => getEventTimeZoneOptions())
 
   const pageTitle = mode === 'create' ? 'Create event' : 'Edit event'
   const pageDescription =
@@ -59,6 +65,23 @@ export function EventForm({
   const cancelHref = (
     mode === 'create' ? '/dashboard/events' : `/dashboard/events/${eventId}`
   ) as Route
+
+  useEffect(() => {
+    if (mode !== 'create' || defaults?.timezone) {
+      return
+    }
+
+    const browserTimeZone = getBrowserEventTimeZone()
+
+    setValues((current) =>
+      current.timezone === DEFAULT_EVENT_TIMEZONE
+        ? {
+            ...current,
+            timezone: browserTimeZone,
+          }
+        : current,
+    )
+  }, [defaults?.timezone, mode])
 
   function updateValue<K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) {
     setValues((current) => ({
@@ -78,6 +101,7 @@ export function EventForm({
       startsAt: String(formData.get('startsAt') ?? ''),
       location: String(formData.get('location') ?? ''),
       capacity: String(formData.get('capacity') ?? ''),
+      timezone: String(formData.get('timezone') ?? ''),
     }
 
     setValues(nextValues)
@@ -188,6 +212,32 @@ export function EventForm({
                   />
                   <FieldDescription>The time guests should arrive for the event.</FieldDescription>
                   <FieldError>{fieldErrors.startsAt}</FieldError>
+                </FieldContent>
+              </Field>
+
+              <Field data-invalid={Boolean(fieldErrors.timezone) || undefined}>
+                <FieldLabel htmlFor="timezone">Time zone</FieldLabel>
+                <FieldContent>
+                  <select
+                    id="timezone"
+                    name="timezone"
+                    value={values.timezone}
+                    onChange={(event) => updateValue('timezone', event.target.value)}
+                    aria-invalid={Boolean(fieldErrors.timezone) || undefined}
+                    className="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+                    disabled={isPending}
+                  >
+                    {timeZoneOptions.map((timeZone) => (
+                      <option key={timeZone} value={timeZone}>
+                        {timeZone}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldDescription>
+                    Store the event in its local time zone so every viewer sees a consistent
+                    schedule.
+                  </FieldDescription>
+                  <FieldError>{fieldErrors.timezone}</FieldError>
                 </FieldContent>
               </Field>
 

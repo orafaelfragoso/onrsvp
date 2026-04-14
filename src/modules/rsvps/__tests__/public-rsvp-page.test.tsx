@@ -45,6 +45,7 @@ function buildEvent(overrides: Partial<PublicRsvpEvent> = {}): PublicRsvpEvent {
     title: 'Launch Night',
     description: 'A focused customer launch event for product leaders and partners.',
     startsAt: new Date('2026-06-03T19:00:00.000Z'),
+    timezone: 'America/Sao_Paulo',
     location: 'Sao Paulo, SP',
     capacity: 10,
     shareSlug: 'launch-night',

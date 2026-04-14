@@ -9,7 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card'
-import { formatCapacitySummary, formatEventDateTime } from '@/shared/lib/event-presentation'
+import { formatCapacitySummary } from '@/shared/lib/event-presentation'
+import { formatEventDateTime } from '@/shared/lib/event-time'
 
 import { formatActivityAction, formatActivityActor, formatRelativeDate } from '../lib/presentation'
 
@@ -77,7 +78,7 @@ export function DashboardHomePage({ overview }: { overview: DashboardOverview })
                     <div className="flex flex-col gap-1">
                       <p className="font-medium text-foreground">{event.title}</p>
                       <p className="text-sm text-muted-foreground">
-                        {formatEventDateTime(event.startsAt)}
+                        {formatEventDateTime(event.startsAt, event.timezone)}
                       </p>
                       <p className="text-sm text-muted-foreground">{event.location}</p>
                       <p className="text-sm text-muted-foreground">

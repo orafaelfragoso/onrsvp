@@ -1,6 +1,5 @@
-import { format } from 'date-fns'
-
 import { createEventSchema } from '@/modules/events/lib/schemas'
+import { DEFAULT_EVENT_TIMEZONE, formatEventDateTimeInputValue } from '@/shared/lib/event-time'
 
 export type EventFormValues = {
   title: string
@@ -8,6 +7,7 @@ export type EventFormValues = {
   startsAt: string
   location: string
   capacity: string
+  timezone: string
 }
 
 export type EventFormFieldErrors = Partial<Record<keyof EventFormValues, string>>
@@ -18,6 +18,7 @@ export type EventEditorDefaults = {
   startsAt: Date | null
   location: string
   capacity: number | null
+  timezone: string
 }
 
 export function getDefaultEventEditorValues(
@@ -26,12 +27,16 @@ export function getDefaultEventEditorValues(
   return {
     title: defaults?.title ?? '',
     description: defaults?.description ?? '',
-    startsAt: defaults?.startsAt ? format(defaults.startsAt, "yyyy-MM-dd'T'HH:mm") : '',
+    startsAt:
+      defaults?.startsAt && defaults?.timezone
+        ? formatEventDateTimeInputValue(defaults.startsAt, defaults.timezone)
+        : '',
     location: defaults?.location ?? '',
     capacity:
       defaults?.capacity === null || defaults?.capacity === undefined
         ? ''
         : String(defaults.capacity),
+    timezone: defaults?.timezone ?? DEFAULT_EVENT_TIMEZONE,
   }
 }
 
@@ -42,6 +47,7 @@ export function parseEventFormValues(values: EventFormValues) {
     startsAt: values.startsAt,
     location: values.location,
     capacity: values.capacity.trim() === '' ? null : Number(values.capacity),
+    timezone: values.timezone,
   })
 
   if (parsed.success) {

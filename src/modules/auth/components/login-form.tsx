@@ -18,23 +18,7 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { cn } from '@/shared/lib/utils'
 
-function toFieldErrors(errors: unknown[] | null | undefined) {
-  return (errors ?? []).flatMap((error) => {
-    if (!error) {
-      return []
-    }
-
-    if (typeof error === 'string') {
-      return [{ message: error }]
-    }
-
-    if (typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-      return [{ message: error.message }]
-    }
-
-    return []
-  })
-}
+import { toFieldErrors } from './field-errors'
 
 export function LoginForm({
   callbackURL,
@@ -81,7 +65,9 @@ export function LoginForm({
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">Welcome back</h1>
-                <p className="text-balance text-muted-foreground">Login to your Acme Inc account</p>
+                <p className="text-balance text-muted-foreground">
+                  Sign in to manage events, guest lists, and RSVP operations.
+                </p>
               </div>
               <form.Field name="email">
                 {(field) => (

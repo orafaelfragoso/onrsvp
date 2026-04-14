@@ -3,7 +3,7 @@
 import { RiDeleteBinLine, RiEditLine, RiEyeLine } from '@remixicon/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { DashboardEventsListItem } from '@/modules/dashboard/server/service'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert'
@@ -19,7 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
-import { formatEventDateTime } from '@/shared/lib/event-presentation'
+import { formatEventDateTime } from '@/shared/lib/event-time'
 import { useTRPCClient } from '@/trpc/react'
 
 import { formatCapacityValue, getDashboardEventStatus } from '../lib/presentation'
@@ -27,12 +27,12 @@ import { StatusPill } from './status-pill'
 
 function DeleteEventButton({
   event,
-  onDeleted,
-  onError,
+  onDeleteStart,
+  onDeleteError,
 }: {
   event: DashboardEventsListItem
-  onDeleted: (eventId: string) => void
-  onError: (message: string | null) => void
+  onDeleteStart: (eventId: string) => void
+  onDeleteError: (eventId: string, message: string) => void
 }) {
   const router = useRouter()
   const trpcClient = useTRPCClient()
@@ -40,7 +40,7 @@ function DeleteEventButton({
   const [isPending, setIsPending] = useState(false)
 
   async function handleDelete() {
-    onError(null)
+    onDeleteStart(event.id)
     setIsPending(true)
 
     try {
@@ -48,11 +48,13 @@ function DeleteEventButton({
         eventId: event.id,
       })
 
-      onDeleted(event.id)
       setOpen(false)
       router.refresh()
     } catch (error) {
-      onError(error instanceof Error ? error.message : 'Could not delete this event.')
+      onDeleteError(
+        event.id,
+        error instanceof Error ? error.message : 'Could not delete this event.',
+      )
     } finally {
       setIsPending(false)
     }
@@ -89,9 +91,16 @@ export function DashboardEventsTable({
   initialEvents: DashboardEventsListItem[]
   now: string
 }) {
-  const [events, setEvents] = useState(initialEvents)
   const [error, setError] = useState<string | null>(null)
+  const [pendingDeletionIds, setPendingDeletionIds] = useState<string[]>([])
   const currentDate = new Date(now)
+  const events = initialEvents.filter((event) => !pendingDeletionIds.includes(event.id))
+
+  useEffect(() => {
+    setPendingDeletionIds((current) =>
+      current.filter((eventId) => initialEvents.some((event) => event.id === eventId)),
+    )
+  }, [initialEvents])
 
   return (
     <div className="flex flex-col gap-4">
@@ -138,7 +147,7 @@ export function DashboardEventsTable({
                       </div>
                     </td>
                     <td className="px-4 py-4 text-foreground">
-                      {formatEventDateTime(event.startsAt)}
+                      {formatEventDateTime(event.startsAt, event.timezone)}
                     </td>
                     <td className="px-4 py-4 text-muted-foreground">{event.location}</td>
                     <td className="px-4 py-4 text-foreground">
@@ -172,10 +181,18 @@ export function DashboardEventsTable({
                         </Button>
                         <DeleteEventButton
                           event={event}
-                          onDeleted={(eventId) => {
-                            setEvents((current) => current.filter((item) => item.id !== eventId))
+                          onDeleteStart={(eventId) => {
+                            setError(null)
+                            setPendingDeletionIds((current) =>
+                              current.includes(eventId) ? current : [...current, eventId],
+                            )
                           }}
-                          onError={setError}
+                          onDeleteError={(eventId, message) => {
+                            setPendingDeletionIds((current) =>
+                              current.filter((item) => item !== eventId),
+                            )
+                            setError(message)
+                          }}
                         />
                       </div>
                     </td>

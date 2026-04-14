@@ -76,6 +76,9 @@ describe('EventForm', () => {
     fireEvent.change(screen.getByLabelText('Start date and time'), {
       target: { value: '2026-06-10T19:00' },
     })
+    fireEvent.change(screen.getByLabelText('Time zone'), {
+      target: { value: 'America/Sao_Paulo' },
+    })
     fireEvent.change(screen.getByLabelText('Location'), {
       target: { value: 'Sao Paulo, SP' },
     })
@@ -91,7 +94,8 @@ describe('EventForm', () => {
       expect(createMock).toHaveBeenCalledWith({
         title: 'Launch dinner',
         description: 'Invite-only dinner.',
-        startsAt: new Date('2026-06-10T19:00'),
+        startsAt: new Date('2026-06-10T22:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
         location: 'Sao Paulo, SP',
         capacity: 24,
       })
@@ -113,6 +117,7 @@ describe('EventForm', () => {
           title: 'Existing event',
           description: 'Current description.',
           startsAt: new Date('2026-06-10T19:00:00.000Z'),
+          timezone: 'America/Sao_Paulo',
           location: 'Rio de Janeiro, RJ',
           capacity: null,
         }}
@@ -133,6 +138,7 @@ describe('EventForm', () => {
         title: 'Updated event',
         description: 'Current description.',
         startsAt: new Date('2026-06-10T19:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
         location: 'Rio de Janeiro, RJ',
         capacity: null,
       })
@@ -153,6 +159,9 @@ describe('EventForm', () => {
     })
     fireEvent.change(screen.getByLabelText('Start date and time'), {
       target: { value: '2026-06-10T19:00' },
+    })
+    fireEvent.change(screen.getByLabelText('Time zone'), {
+      target: { value: 'America/Sao_Paulo' },
     })
     fireEvent.change(screen.getByLabelText('Location'), {
       target: { value: 'Sao Paulo, SP' },

@@ -10,6 +10,7 @@ export type PublicEventListItem = {
   title: string
   description: string
   startsAt: Date
+  timezone: string
   location: string
   capacity: number | null
   shareSlug: string
@@ -64,18 +65,66 @@ async function generateUniqueShareSlug(db: DatabaseClient, title: string) {
   })
 }
 
-function buildRsvpCounts(rsvps: Array<{ checkedInAt: Date | null; status: RsvpStatus }>) {
-  const totalRsvps = rsvps.length
-  const confirmedRsvps = rsvps.filter(({ status }) => status === RsvpStatus.CONFIRMED).length
-  const cancelledRsvps = rsvps.filter(({ status }) => status === RsvpStatus.CANCELLED).length
-  const checkedInRsvps = rsvps.filter(({ checkedInAt }) => checkedInAt !== null).length
+type EventRsvpCounts = {
+  totalRsvps: number
+  confirmedRsvps: number
+  cancelledRsvps: number
+  checkedInRsvps: number
+}
 
-  return {
-    totalRsvps,
-    confirmedRsvps,
-    cancelledRsvps,
-    checkedInRsvps,
+async function groupRsvpCountsByEventId(
+  db: PrismaClient,
+  eventIds: string[],
+  where?: Prisma.RsvpWhereInput,
+) {
+  if (eventIds.length === 0) {
+    return new Map<string, number>()
   }
+
+  const groupedCounts = await db.rsvp.groupBy({
+    by: ['eventId'],
+    where: {
+      eventId: {
+        in: eventIds,
+      },
+      ...where,
+    },
+    _count: {
+      _all: true,
+    },
+  })
+
+  return new Map(groupedCounts.map(({ eventId, _count }) => [eventId, _count._all]))
+}
+
+async function getEventRsvpCountsById(db: PrismaClient, eventIds: string[]) {
+  const [totalByEventId, confirmedByEventId, cancelledByEventId, checkedInByEventId] =
+    await Promise.all([
+      groupRsvpCountsByEventId(db, eventIds),
+      groupRsvpCountsByEventId(db, eventIds, {
+        status: RsvpStatus.CONFIRMED,
+      }),
+      groupRsvpCountsByEventId(db, eventIds, {
+        status: RsvpStatus.CANCELLED,
+      }),
+      groupRsvpCountsByEventId(db, eventIds, {
+        checkedInAt: {
+          not: null,
+        },
+      }),
+    ])
+
+  return new Map(
+    eventIds.map((eventId) => [
+      eventId,
+      {
+        totalRsvps: totalByEventId.get(eventId) ?? 0,
+        confirmedRsvps: confirmedByEventId.get(eventId) ?? 0,
+        cancelledRsvps: cancelledByEventId.get(eventId) ?? 0,
+        checkedInRsvps: checkedInByEventId.get(eventId) ?? 0,
+      } satisfies EventRsvpCounts,
+    ]),
+  )
 }
 
 export async function getOwnedEventOrThrow(
@@ -113,24 +162,21 @@ export async function listEventsByOrganizer(db: PrismaClient, organizerId: strin
         id: 'asc',
       },
     ],
-    include: {
-      rsvps: {
-        select: {
-          status: true,
-          checkedInAt: true,
-        },
-      },
-    },
   })
 
-  return events.map(({ rsvps, ...event }) => {
-    const counts = buildRsvpCounts(rsvps)
+  const countsByEventId = await getEventRsvpCountsById(
+    db,
+    events.map(({ id }) => id),
+  )
+
+  return events.map((event) => {
+    const counts = countsByEventId.get(event.id)
 
     return {
       ...event,
-      rsvpCount: counts.totalRsvps,
-      confirmedCount: counts.confirmedRsvps,
-      checkedInCount: counts.checkedInRsvps,
+      rsvpCount: counts?.totalRsvps ?? 0,
+      confirmedCount: counts?.confirmedRsvps ?? 0,
+      checkedInCount: counts?.checkedInRsvps ?? 0,
     }
   })
 }
@@ -158,6 +204,7 @@ export async function listPublicUpcomingEvents(
       title: true,
       description: true,
       startsAt: true,
+      timezone: true,
       location: true,
       capacity: true,
       shareSlug: true,
@@ -168,21 +215,12 @@ export async function listPublicUpcomingEvents(
     return []
   }
 
-  const confirmedCounts = await db.rsvp.groupBy({
-    by: ['eventId'],
-    where: {
-      eventId: {
-        in: events.map(({ id }) => id),
-      },
+  const confirmedCountByEventId = await groupRsvpCountsByEventId(
+    db,
+    events.map(({ id }) => id),
+    {
       status: RsvpStatus.CONFIRMED,
     },
-    _count: {
-      _all: true,
-    },
-  })
-
-  const confirmedCountByEventId = new Map(
-    confirmedCounts.map(({ eventId, _count }) => [eventId, _count._all]),
   )
 
   return events.map((event) => {
@@ -207,14 +245,6 @@ export async function getEventByIdForOrganizer(
       id: eventId,
       organizerId,
     },
-    include: {
-      rsvps: {
-        select: {
-          status: true,
-          checkedInAt: true,
-        },
-      },
-    },
   })
 
   if (!event) {
@@ -224,11 +254,16 @@ export async function getEventByIdForOrganizer(
     })
   }
 
-  const { rsvps, ...eventDetails } = event
+  const counts = (await getEventRsvpCountsById(db, [event.id])).get(event.id)
 
   return {
-    ...eventDetails,
-    counts: buildRsvpCounts(rsvps),
+    ...event,
+    counts: counts ?? {
+      totalRsvps: 0,
+      confirmedRsvps: 0,
+      cancelledRsvps: 0,
+      checkedInRsvps: 0,
+    },
   }
 }
 
@@ -263,6 +298,7 @@ export async function updateEventForOrganizer(
       title: input.title,
       description: input.description,
       startsAt: input.startsAt,
+      timezone: input.timezone,
       location: input.location,
       capacity: input.capacity,
     },

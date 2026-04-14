@@ -1,0 +1,5 @@
+ALTER TABLE "Event"
+ADD COLUMN "timezone" TEXT NOT NULL DEFAULT 'America/Sao_Paulo';
+
+ALTER TABLE "Event"
+ALTER COLUMN "timezone" DROP DEFAULT;

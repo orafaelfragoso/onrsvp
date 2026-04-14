@@ -1,9 +1,3 @@
-import { format } from 'date-fns'
-
-export function formatEventDateTime(startsAt: Date) {
-  return format(startsAt, "MMMM d, yyyy 'at' h:mm a")
-}
-
 export function formatRemainingCapacity(remainingCapacity: number | null) {
   if (remainingCapacity === null) {
     return 'Open guest list'

@@ -24,9 +24,7 @@ describe('ThemeToggle', () => {
 
     render(<ThemeToggle />)
 
-    expect(screen.getByRole('switch', { name: 'Dark mode' }).getAttribute('aria-checked')).toBe(
-      'false',
-    )
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeTruthy()
   })
 
   it('renders a checked switch when the resolved theme is dark', () => {

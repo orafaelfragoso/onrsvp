@@ -111,6 +111,7 @@ async function _createEvent(
       startsAt: new Date(
         `2026-06-${String(((current - 1) % 9) + 1).padStart(2, '0')}T18:00:00.000Z`,
       ),
+      timezone: 'America/Sao_Paulo',
       location: `Venue ${current}`,
       capacity: null,
       shareSlug: `event-${current}-${randomUUID().slice(0, 8)}`,

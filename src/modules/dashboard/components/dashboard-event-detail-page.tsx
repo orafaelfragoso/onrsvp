@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card'
-import { formatEventDateTime } from '@/shared/lib/event-presentation'
+import { formatEventDateTime } from '@/shared/lib/event-time'
 
 import {
   formatActivityAction,
@@ -59,7 +59,7 @@ export function DashboardEventDetailPage({ detail }: { detail: DashboardEventDet
         <DetailMetricCard
           label="Schedule and location"
           value={event.location}
-          note={formatEventDateTime(event.startsAt)}
+          note={formatEventDateTime(event.startsAt, event.timezone)}
         />
         <DetailMetricCard
           label="Confirmed vs capacity"

@@ -18,23 +18,7 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { cn } from '@/shared/lib/utils'
 
-function toFieldErrors(errors: unknown[] | null | undefined) {
-  return (errors ?? []).flatMap((error) => {
-    if (!error) {
-      return []
-    }
-
-    if (typeof error === 'string') {
-      return [{ message: error }]
-    }
-
-    if (typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-      return [{ message: error.message }]
-    }
-
-    return []
-  })
-}
+import { toFieldErrors } from './field-errors'
 
 export function SignupForm({
   callbackURL,
@@ -83,7 +67,7 @@ export function SignupForm({
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">Create your account</h1>
                 <p className="text-sm text-balance text-muted-foreground">
-                  Enter your email below to create your account
+                  Create an OnRSVP account to start managing events and RSVPs.
                 </p>
               </div>
               <form.Field name="name">

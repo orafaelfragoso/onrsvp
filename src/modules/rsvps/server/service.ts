@@ -28,6 +28,7 @@ export type PublicRsvpEvent = {
   title: string
   description: string
   startsAt: Date
+  timezone: string
   location: string
   capacity: number | null
   shareSlug: string
@@ -221,6 +222,7 @@ export async function getPublicEventByShareSlug(
     title: event.title,
     description: event.description,
     startsAt: event.startsAt,
+    timezone: event.timezone,
     location: event.location,
     capacity: event.capacity,
     shareSlug: event.shareSlug,

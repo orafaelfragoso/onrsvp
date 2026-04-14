@@ -4,7 +4,7 @@ import { render, screen, within } from '@testing-library/react'
 
 import { EventsLandingPage } from '@/modules/events/components/events-landing-page'
 import type { PublicEventListItem } from '@/modules/events/server/service'
-import { formatEventDateTime } from '@/shared/lib/event-presentation'
+import { formatEventDateTime } from '@/shared/lib/event-time'
 
 const setTheme = vi.fn()
 const useThemeMock = vi.fn()
@@ -16,6 +16,7 @@ const events: PublicEventListItem[] = [
     description:
       'Private sunset dinner for founders, operators, and investors with a short chef-led tasting menu.',
     startsAt: new Date('2026-05-18T22:00:00.000Z'),
+    timezone: 'America/Sao_Paulo',
     location: 'Santos, SP',
     capacity: 32,
     shareSlug: 'harbor-rooftop-dinner-abc123',
@@ -28,6 +29,7 @@ const events: PublicEventListItem[] = [
     description:
       'Open-air evening gathering with live music, signature drinks, and a flexible guest list for teams.',
     startsAt: new Date('2026-06-01T20:30:00.000Z'),
+    timezone: 'America/Sao_Paulo',
     location: 'Rio de Janeiro, RJ',
     capacity: null,
     shareSlug: 'garden-summer-party-def456',
@@ -80,7 +82,9 @@ describe('EventsLandingPage', () => {
     expect(screen.getByText('Harbor Rooftop Dinner')).toBeTruthy()
     expect(screen.getByText('Garden Summer Party')).toBeTruthy()
 
-    expect(screen.getByText(formatEventDateTime(events[0].startsAt))).toBeTruthy()
+    expect(
+      screen.getByText(formatEventDateTime(events[0].startsAt, events[0].timezone)),
+    ).toBeTruthy()
     expect(screen.getByText('Santos, SP')).toBeTruthy()
     expect(screen.getByText('24 seats left')).toBeTruthy()
     expect(screen.getByText('Open guest list')).toBeTruthy()

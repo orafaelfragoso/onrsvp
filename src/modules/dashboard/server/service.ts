@@ -32,6 +32,7 @@ export type DashboardOverview = {
     id: string
     title: string
     startsAt: Date
+    timezone: string
     location: string
     capacity: number | null
     confirmedCount: number
@@ -60,6 +61,7 @@ type DashboardEventEditorData = {
   title: string
   description: string
   startsAt: Date
+  timezone: string
   location: string
   capacity: number | null
 }
@@ -185,6 +187,7 @@ export async function getDashboardOverview(
       id: true,
       title: true,
       startsAt: true,
+      timezone: true,
       location: true,
       capacity: true,
     },
@@ -328,6 +331,7 @@ export async function getDashboardEventEditorData(
       title: event.title,
       description: event.description,
       startsAt: event.startsAt,
+      timezone: event.timezone,
       location: event.location,
       capacity: event.capacity,
     }

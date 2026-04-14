@@ -30,6 +30,7 @@ function buildOverview(overrides: Partial<DashboardOverview> = {}): DashboardOve
         id: 'evt_1',
         title: 'Founders dinner',
         startsAt: new Date('2026-06-10T19:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
         location: 'Sao Paulo, SP',
         capacity: 20,
         confirmedCount: 10,

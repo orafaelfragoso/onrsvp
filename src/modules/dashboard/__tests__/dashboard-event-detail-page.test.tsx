@@ -25,6 +25,7 @@ function buildDetail(overrides: Partial<DashboardEventDetail> = {}): DashboardEv
       title: 'Launch dinner',
       description: 'Invite-only product launch dinner.',
       startsAt: new Date('2026-06-10T19:00:00.000Z'),
+      timezone: 'America/Sao_Paulo',
       location: 'Sao Paulo, SP',
       capacity: 20,
       shareSlug: 'launch-dinner-123456',
