@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import type { PublicEventListItem } from '@/modules/events/server/service'
 import { Button } from '@/shared/components/ui/button'
 import {
   Card,
@@ -9,61 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card'
+import { formatEventDateTime, formatRemainingCapacity } from '@/shared/lib/event-presentation'
 
-type EventItem = {
-  id: string
-  title: string
-  dateLabel: string
-  location: string
-  venue: string
-  description: string
-  availabilityLabel: string
-}
-
-const mockEvents: EventItem[] = [
-  {
-    id: 'harbor-rooftop-dinner',
-    title: 'Harbor Rooftop Dinner',
-    dateLabel: 'May 18, 2026 at 7:00 PM',
-    location: 'Santos, SP',
-    venue: 'Farol Rooftop',
-    description:
-      'Private sunset dinner for founders, operators, and investors with a short chef-led tasting menu.',
-    availabilityLabel: '24 seats left',
-  },
-  {
-    id: 'design-systems-breakfast',
-    title: 'Design Systems Breakfast',
-    dateLabel: 'May 24, 2026 at 9:30 AM',
-    location: 'Sao Paulo, SP',
-    venue: 'Casa Aurora',
-    description:
-      'Small-format breakfast focused on product systems, launch workflows, and cross-functional rituals.',
-    availabilityLabel: '12 seats left',
-  },
-  {
-    id: 'garden-summer-party',
-    title: 'Garden Summer Party',
-    dateLabel: 'June 1, 2026 at 5:30 PM',
-    location: 'Rio de Janeiro, RJ',
-    venue: 'Jardim Botanico Pavilion',
-    description:
-      'Open-air evening gathering with live music, signature drinks, and a flexible guest list for teams.',
-    availabilityLabel: 'Open guest list',
-  },
-  {
-    id: 'studio-product-salon',
-    title: 'Studio Product Salon',
-    dateLabel: 'June 8, 2026 at 6:30 PM',
-    location: 'Curitiba, PR',
-    venue: 'Atelie Centro',
-    description:
-      'Curated salon for product leaders sharing launch notes, roadmap tradeoffs, and lessons from recent releases.',
-    availabilityLabel: '18 seats left',
-  },
-]
-
-export function EventsLandingPage() {
+export function EventsLandingPage({ events }: { events: PublicEventListItem[] }) {
   return (
     <main className="min-h-svh bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-6 md:px-10 md:py-10">
@@ -88,32 +37,53 @@ export function EventsLandingPage() {
             Events worth showing up for
           </h1>
           <p className="max-w-3xl text-base text-muted-foreground text-pretty sm:text-lg">
-            Discover mock upcoming events for intimate dinners, product salons, and social
-            gatherings. Sign in or create an account to start managing your guest list.
+            Discover upcoming events, confirm your spot, and use the same platform organizers rely
+            on to run polished guest experiences.
           </p>
         </section>
 
         <section aria-label="Upcoming events">
-          <div className="grid gap-4 md:grid-cols-2">
-            {mockEvents.map((event) => (
-              <article key={event.id}>
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle>{event.title}</CardTitle>
-                    <CardDescription>{event.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex flex-col gap-3">
-                    <div className="text-sm text-muted-foreground">{event.dateLabel}</div>
-                    <div className="text-sm text-muted-foreground">{event.location}</div>
-                    <div className="text-sm text-muted-foreground">{event.venue}</div>
-                  </CardContent>
-                  <CardFooter className="border-t text-sm text-muted-foreground">
-                    {event.availabilityLabel}
-                  </CardFooter>
-                </Card>
-              </article>
-            ))}
-          </div>
+          {events.length === 0 ? (
+            <Card className="border-dashed">
+              <CardHeader>
+                <CardTitle>No events are open yet</CardTitle>
+                <CardDescription>
+                  Check back soon for new launches, dinners, and guest-list drops.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {events.map((event) => (
+                <article key={event.id}>
+                  <Card className="h-full">
+                    <CardHeader>
+                      <CardTitle>{event.title}</CardTitle>
+                      <CardDescription>{event.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
+                      <div className="text-sm text-muted-foreground">
+                        {formatEventDateTime(event.startsAt)}
+                      </div>
+                      <div className="text-sm text-muted-foreground">{event.location}</div>
+                    </CardContent>
+                    <CardFooter className="mt-auto flex items-center justify-between gap-4 border-t">
+                      <span className="text-sm text-muted-foreground">
+                        {formatRemainingCapacity(event.remainingCapacity)}
+                      </span>
+                      <Button
+                        nativeButton={false}
+                        render={<Link href={`/rsvp/${event.shareSlug}`} />}
+                        size="sm"
+                      >
+                        RSVP now
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </main>

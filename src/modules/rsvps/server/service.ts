@@ -23,6 +23,25 @@ const CHECK_IN_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CHECK_IN_CODE_ATTEMPTS = 20
 const CHECK_IN_CODE_LENGTH = 6
 const TRANSACTION_ATTEMPTS = 5
+export type PublicRsvpEvent = {
+  id: string
+  title: string
+  description: string
+  startsAt: Date
+  location: string
+  capacity: number | null
+  shareSlug: string
+  confirmedRsvpCount: number
+  remainingCapacity: number | null
+}
+export type PublicRsvpSubmission = {
+  id: string
+  eventId: string
+  guestName: string
+  guestEmail: string
+  status: RsvpStatus
+  checkInCode: string | null
+}
 
 function randomString(length: number, alphabet: string) {
   const bytes = randomBytes(length)
@@ -173,7 +192,10 @@ function assertCheckInAllowed(rsvp: { checkedInAt: Date | null; status: RsvpStat
   }
 }
 
-export async function getPublicEventByShareSlug(db: PrismaClient, input: PublicEventLookupInput) {
+export async function getPublicEventByShareSlug(
+  db: PrismaClient,
+  input: PublicEventLookupInput,
+): Promise<PublicRsvpEvent> {
   const event = await db.event.findUnique({
     where: {
       shareSlug: input.shareSlug,
@@ -292,7 +314,14 @@ export async function submitPublicRsvp(db: PrismaClient, input: SubmitRsvpInput)
         guestName: rsvp.guestName,
       })
 
-      return rsvp
+      return {
+        id: rsvp.id,
+        eventId: rsvp.eventId,
+        guestName: rsvp.guestName,
+        guestEmail: rsvp.guestEmail,
+        status: rsvp.status,
+        checkInCode: rsvp.checkInCode,
+      } satisfies PublicRsvpSubmission
     })
   } catch (error) {
     if (hasUniqueConstraintTarget(error, ['eventId', 'guestEmail'])) {

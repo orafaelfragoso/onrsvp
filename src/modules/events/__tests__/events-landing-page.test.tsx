@@ -3,6 +3,35 @@
 import { render, screen, within } from '@testing-library/react'
 
 import { EventsLandingPage } from '@/modules/events/components/events-landing-page'
+import type { PublicEventListItem } from '@/modules/events/server/service'
+import { formatEventDateTime } from '@/shared/lib/event-presentation'
+
+const events: PublicEventListItem[] = [
+  {
+    id: 'evt-harbor-rooftop-dinner',
+    title: 'Harbor Rooftop Dinner',
+    description:
+      'Private sunset dinner for founders, operators, and investors with a short chef-led tasting menu.',
+    startsAt: new Date('2026-05-18T22:00:00.000Z'),
+    location: 'Santos, SP',
+    capacity: 32,
+    shareSlug: 'harbor-rooftop-dinner-abc123',
+    confirmedRsvpCount: 8,
+    remainingCapacity: 24,
+  },
+  {
+    id: 'evt-garden-party',
+    title: 'Garden Summer Party',
+    description:
+      'Open-air evening gathering with live music, signature drinks, and a flexible guest list for teams.',
+    startsAt: new Date('2026-06-01T20:30:00.000Z'),
+    location: 'Rio de Janeiro, RJ',
+    capacity: null,
+    shareSlug: 'garden-summer-party-def456',
+    confirmedRsvpCount: 14,
+    remainingCapacity: null,
+  },
+]
 
 vi.mock('next/link', () => ({
   default: ({
@@ -18,7 +47,7 @@ vi.mock('next/link', () => ({
 
 describe('EventsLandingPage', () => {
   it('renders one text logo and auth CTAs', () => {
-    render(<EventsLandingPage />)
+    render(<EventsLandingPage events={events} />)
 
     const signInCTA = screen.getByRole('button', { name: 'Sign in' })
     const signUpCTA = screen.getByRole('button', { name: 'Sign up' })
@@ -28,28 +57,35 @@ describe('EventsLandingPage', () => {
     expect(signUpCTA.getAttribute('href')).toBe('/auth/sign-up')
   })
 
-  it('renders all mock events with key content', () => {
-    render(<EventsLandingPage />)
+  it('renders server-provided events with key content', () => {
+    render(<EventsLandingPage events={events} />)
 
     expect(screen.getByText('Harbor Rooftop Dinner')).toBeTruthy()
-    expect(screen.getByText('Design Systems Breakfast')).toBeTruthy()
     expect(screen.getByText('Garden Summer Party')).toBeTruthy()
-    expect(screen.getByText('Studio Product Salon')).toBeTruthy()
 
-    expect(screen.getByText('May 18, 2026 at 7:00 PM')).toBeTruthy()
-    expect(screen.getByText('Farol Rooftop')).toBeTruthy()
+    expect(screen.getByText(formatEventDateTime(events[0].startsAt))).toBeTruthy()
+    expect(screen.getByText('Santos, SP')).toBeTruthy()
     expect(screen.getByText('24 seats left')).toBeTruthy()
+    expect(screen.getByText('Open guest list')).toBeTruthy()
   })
 
-  it('does not expose event CTA buttons', () => {
-    render(<EventsLandingPage />)
+  it('renders RSVP links for each event card', () => {
+    render(<EventsLandingPage events={events} />)
 
     const eventsSection = screen.getByRole('region', { name: 'Upcoming events' })
-    const eventButtons = within(eventsSection).queryAllByRole('link', {
-      name: /sign in|sign up/i,
+    const eventLinks = within(eventsSection).getAllByRole('button', {
+      name: 'RSVP now',
     })
 
-    expect(eventButtons).toHaveLength(0)
-    expect(within(eventsSection).queryByRole('button')).toBeNull()
+    expect(eventLinks).toHaveLength(2)
+    expect(eventLinks[0]?.getAttribute('href')).toBe('/rsvp/harbor-rooftop-dinner-abc123')
+    expect(eventLinks[1]?.getAttribute('href')).toBe('/rsvp/garden-summer-party-def456')
+  })
+
+  it('renders an empty state when no future events are available', () => {
+    render(<EventsLandingPage events={[]} />)
+
+    expect(screen.getByText('No events are open yet')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'RSVP now' })).toBeNull()
   })
 })

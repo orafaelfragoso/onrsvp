@@ -5,6 +5,17 @@ import { TRPCError } from '@trpc/server'
 import type { CreateEventInput, UpdateEventInput } from '../lib/schemas'
 
 export type DatabaseClient = PrismaClient | Prisma.TransactionClient
+export type PublicEventListItem = {
+  id: string
+  title: string
+  description: string
+  startsAt: Date
+  location: string
+  capacity: number | null
+  shareSlug: string
+  confirmedRsvpCount: number
+  remainingCapacity: number | null
+}
 
 const SHARE_SLUG_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
 const SHARE_SLUG_ATTEMPTS = 20
@@ -126,6 +137,68 @@ export async function listEventsByOrganizer(db: PrismaClient, organizerId: strin
     rsvpCount: _count.rsvps,
     checkedInCount: rsvps.length,
   }))
+}
+
+export async function listPublicUpcomingEvents(
+  db: PrismaClient,
+  now: Date = new Date(),
+): Promise<PublicEventListItem[]> {
+  const events = await db.event.findMany({
+    where: {
+      startsAt: {
+        gte: now,
+      },
+    },
+    orderBy: [
+      {
+        startsAt: 'asc',
+      },
+      {
+        id: 'asc',
+      },
+    ],
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      startsAt: true,
+      location: true,
+      capacity: true,
+      shareSlug: true,
+    },
+  })
+
+  if (events.length === 0) {
+    return []
+  }
+
+  const confirmedCounts = await db.rsvp.groupBy({
+    by: ['eventId'],
+    where: {
+      eventId: {
+        in: events.map(({ id }) => id),
+      },
+      status: RsvpStatus.CONFIRMED,
+    },
+    _count: {
+      _all: true,
+    },
+  })
+
+  const confirmedCountByEventId = new Map(
+    confirmedCounts.map(({ eventId, _count }) => [eventId, _count._all]),
+  )
+
+  return events.map((event) => {
+    const confirmedRsvpCount = confirmedCountByEventId.get(event.id) ?? 0
+
+    return {
+      ...event,
+      confirmedRsvpCount,
+      remainingCapacity:
+        event.capacity === null ? null : Math.max(event.capacity - confirmedRsvpCount, 0),
+    }
+  })
 }
 
 export async function getEventByIdForOrganizer(
