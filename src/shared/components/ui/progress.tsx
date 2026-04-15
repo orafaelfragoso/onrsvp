@@ -7,9 +7,9 @@ import { cn } from '@/shared/lib/utils'
 function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
   return (
     <ProgressPrimitive.Root
-      value={value}
       data-slot="progress"
-      className={cn('flex flex-wrap gap-3', className)}
+      value={value}
+      className={cn('grid gap-1.5', className)}
       {...props}
     >
       {children}
@@ -37,7 +37,10 @@ function ProgressIndicator({ className, ...props }: ProgressPrimitive.Indicator.
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      className={cn('h-full bg-primary transition-all', className)}
+      className={cn(
+        'h-full rounded-full bg-primary transition-[width] duration-300 ease-out',
+        className,
+      )}
       {...props}
     />
   )
@@ -46,8 +49,8 @@ function ProgressIndicator({ className, ...props }: ProgressPrimitive.Indicator.
 function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
   return (
     <ProgressPrimitive.Label
-      className={cn('text-sm font-medium', className)}
       data-slot="progress-label"
+      className={cn('text-xs font-medium text-foreground', className)}
       {...props}
     />
   )
@@ -63,4 +66,4 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   )
 }
 
-export { Progress, ProgressTrack, ProgressIndicator, ProgressLabel, ProgressValue }
+export { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue }

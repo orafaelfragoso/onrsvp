@@ -1,19 +1,27 @@
+import { RiCalendarEventLine, RiMapPinLine } from '@remixicon/react'
 import Link from 'next/link'
 
 import type { AuthUser } from '@/modules/auth/lib/types'
 import type { PublicEventListItem } from '@/modules/events/server/service'
-import { Button } from '@/shared/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/shared/components/ui/card'
+import { buttonVariants } from '@/shared/components/ui/button'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { Progress } from '@/shared/components/ui/progress'
 import { formatRemainingCapacity } from '@/shared/lib/event-presentation'
 import { formatEventDateTime } from '@/shared/lib/event-time'
+import { cn } from '@/shared/lib/utils'
 import { PublicNavigation } from './public-navigation'
+
+function getCapacityProgress({
+  capacity,
+  confirmedRsvpCount,
+  remainingCapacity,
+}: Pick<PublicEventListItem, 'capacity' | 'confirmedRsvpCount' | 'remainingCapacity'>) {
+  if (capacity === null || remainingCapacity === null || capacity <= 0) {
+    return 100
+  }
+
+  return Math.round((confirmedRsvpCount / capacity) * 100)
+}
 
 export function EventsLandingPage({
   events,
@@ -42,38 +50,67 @@ export function EventsLandingPage({
             <Card className="border-dashed">
               <CardHeader>
                 <CardTitle>Nothing is live yet</CardTitle>
-                <CardDescription>
+                <p className="text-sm text-muted-foreground">
                   New invites, launches, and RSVP openings will show up here as soon as organizers
                   publish them.
-                </CardDescription>
+                </p>
               </CardHeader>
             </Card>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {events.map((event) => (
-                <article key={event.id}>
-                  <Card className="h-full">
-                    <CardHeader>
-                      <CardTitle>{event.title}</CardTitle>
-                      <CardDescription>{event.description}</CardDescription>
+                <article key={event.id} className="min-w-0">
+                  <Card size="sm" className="h-[360px] border border-border/70">
+                    <CardHeader className="gap-2">
+                      <CardTitle className="line-clamp-2 text-3xl leading-tight font-semibold">
+                        {event.title}
+                      </CardTitle>
+                      <p className="line-clamp-4 text-sm leading-6 text-muted-foreground">
+                        {event.description}
+                      </p>
                     </CardHeader>
-                    <CardContent className="flex flex-col gap-3">
-                      <div className="text-sm text-muted-foreground">
-                        {formatEventDateTime(event.startsAt, event.timezone)}
+                    <CardContent className="flex flex-1 flex-col justify-end gap-4">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <RiCalendarEventLine
+                            aria-hidden="true"
+                            className="mt-0.5 size-4 shrink-0"
+                          />
+                          <span className="leading-5">
+                            {formatEventDateTime(event.startsAt, event.timezone)}
+                          </span>
+                        </div>
+                        <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <RiMapPinLine aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                          <span className="leading-5">{event.location}</span>
+                        </div>
                       </div>
-                      <div className="text-sm text-muted-foreground">{event.location}</div>
+
+                      <Progress
+                        aria-label={`Seats left for ${event.title}`}
+                        className="gap-2"
+                        value={getCapacityProgress(event)}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                            Capacity
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {formatRemainingCapacity(event.remainingCapacity)}
+                          </span>
+                        </div>
+                      </Progress>
                     </CardContent>
-                    <CardFooter className="mt-auto flex items-center justify-between gap-4 border-t">
-                      <span className="text-sm text-muted-foreground">
-                        {formatRemainingCapacity(event.remainingCapacity)}
-                      </span>
-                      <Button
-                        nativeButton={false}
-                        render={<Link href={`/rsvp/${event.shareSlug}`} />}
-                        size="sm"
+                    <CardFooter className="mt-auto">
+                      <Link
+                        href={`/rsvp/${event.shareSlug}`}
+                        className={cn(
+                          buttonVariants({ variant: 'link', size: 'sm' }),
+                          'h-auto px-0 py-0 text-sm',
+                        )}
                       >
                         Reserve spot
-                      </Button>
+                      </Link>
                     </CardFooter>
                   </Card>
                 </article>

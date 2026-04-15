@@ -150,7 +150,7 @@ describe('EventsLandingPage', () => {
     render(<EventsLandingPage events={events} />)
 
     const eventsSection = screen.getByRole('region', { name: 'Upcoming events' })
-    const eventLinks = within(eventsSection).getAllByRole('button', {
+    const eventLinks = within(eventsSection).getAllByRole('link', {
       name: 'Reserve spot',
     })
 
