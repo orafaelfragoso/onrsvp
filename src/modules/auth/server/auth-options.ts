@@ -1,3 +1,4 @@
+import type { BetterAuthOptions } from 'better-auth'
 import { nextCookies } from 'better-auth/next-js'
 
 import { env } from '@/env'
@@ -5,22 +6,38 @@ import { prisma } from '@/shared/db/client'
 
 import { AUTH_APP_NAME } from '../lib/constants'
 
-const trustedOrigins = Array.from(
+const allowedHosts = Array.from(
   new Set(
     [
-      env.BETTER_AUTH_URL,
-      env.NEXT_PUBLIC_APP_URL,
-      env.NODE_ENV !== 'production' ? 'http://localhost:3000' : null,
-      env.NODE_ENV !== 'production' ? 'http://127.0.0.1:3000' : null,
-    ].filter((origin): origin is string => Boolean(origin)),
+      'localhost:*',
+      '127.0.0.1:*',
+      '*.vercel.app',
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      process.env.VERCEL_URL,
+    ].filter((host): host is string => Boolean(host)),
   ),
 )
+
+const fallbackBaseUrl = (() => {
+  const fallbackHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
+
+  if (!fallbackHost || env.NODE_ENV === 'development') {
+    return undefined
+  }
+
+  return `https://${fallbackHost}`
+})()
+
+const baseUrlProtocol = env.NODE_ENV === 'development' ? 'http' : 'auto'
 
 export const authOptions = {
   appName: AUTH_APP_NAME,
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins,
+  baseURL: {
+    allowedHosts,
+    fallback: fallbackBaseUrl,
+    protocol: baseUrlProtocol,
+  },
   database: {
     provider: 'postgresql' as const,
     prisma,
@@ -35,4 +52,4 @@ export const authOptions = {
     joins: true,
   },
   plugins: [nextCookies()],
-}
+} satisfies BetterAuthOptions

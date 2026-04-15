@@ -22,12 +22,6 @@ Reflect.set(
   'BETTER_AUTH_SECRET',
   process.env.BETTER_AUTH_SECRET ?? 'test-secret-that-is-at-least-thirty-two-characters',
 )
-Reflect.set(process.env, 'BETTER_AUTH_URL', process.env.BETTER_AUTH_URL ?? 'http://localhost:3000')
-Reflect.set(
-  process.env,
-  'NEXT_PUBLIC_APP_URL',
-  process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-)
 
 vi.mock('server-only', () => ({}))
 
