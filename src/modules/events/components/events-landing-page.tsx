@@ -1,4 +1,6 @@
 import Link from 'next/link'
+
+import type { AuthUser } from '@/modules/auth/lib/types'
 import type { PublicEventListItem } from '@/modules/events/server/service'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -13,10 +15,16 @@ import { formatRemainingCapacity } from '@/shared/lib/event-presentation'
 import { formatEventDateTime } from '@/shared/lib/event-time'
 import { PublicNavigation } from './public-navigation'
 
-export function EventsLandingPage({ events }: { events: PublicEventListItem[] }) {
+export function EventsLandingPage({
+  events,
+  user,
+}: {
+  events: PublicEventListItem[]
+  user?: AuthUser | null
+}) {
   return (
     <main className="min-h-svh bg-background text-foreground">
-      <PublicNavigation />
+      <PublicNavigation user={user ?? null} />
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10 md:px-10 md:py-12">
         <section className="flex flex-col gap-3">

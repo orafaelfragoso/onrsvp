@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import { EventsLandingPage } from '@/modules/events/components/events-landing-page'
 import type { PublicEventListItem } from '@/modules/events/server/service'
 import { formatEventDateTime } from '@/shared/lib/event-time'
 
 const setTheme = vi.fn()
+const push = vi.fn()
+const signOut = vi.fn()
 const useThemeMock = vi.fn()
 
 const events: PublicEventListItem[] = [
@@ -54,13 +56,66 @@ vi.mock('next-themes', () => ({
   useTheme: () => useThemeMock(),
 }))
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push,
+  }),
+}))
+
+vi.mock('@/modules/auth/hooks/use-sign-out', () => ({
+  useSignOut: () => ({
+    signOut,
+    isPending: false,
+  }),
+}))
+
 describe('EventsLandingPage', () => {
   beforeEach(() => {
     setTheme.mockReset()
+    push.mockReset()
+    signOut.mockReset()
     useThemeMock.mockReturnValue({
       resolvedTheme: 'dark',
       setTheme,
     })
+  })
+
+  it('shows a user dropdown instead of auth CTAs when a user is signed in', async () => {
+    render(
+      <EventsLandingPage
+        events={events}
+        user={{
+          id: 'user_123',
+          name: 'Ada Lovelace',
+          email: 'ada@example.com',
+          emailVerified: true,
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+          image: null,
+        }}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sign up' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Ada Lovelace menu' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ada Lovelace menu' }))
+
+    expect(await screen.findByText('Ada Lovelace')).toBeTruthy()
+    expect(screen.getByText('ada@example.com')).toBeTruthy()
+
+    fireEvent.click(screen.getByText('Dashboard'))
+    expect(push).toHaveBeenCalledWith('/dashboard')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ada Lovelace menu' }))
+    fireEvent.click(await screen.findByText('Events'))
+    expect(push).toHaveBeenCalledWith('/dashboard/events')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ada Lovelace menu' }))
+    fireEvent.click(await screen.findByText('Sign out'))
+    expect(signOut).toHaveBeenCalledTimes(1)
   })
 
   it('renders one text logo and auth CTAs', () => {

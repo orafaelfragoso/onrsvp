@@ -1,8 +1,5 @@
-import { redirect } from 'next/navigation'
-
 import { LoginForm } from '@/modules/auth/components/login-form'
 import { sanitizeCallbackURL } from '@/modules/auth/lib/callback-url'
-import { getOptionalUser } from '@/modules/auth/server/guards'
 
 export default async function SignInPage({
   searchParams,
@@ -11,12 +8,6 @@ export default async function SignInPage({
     callbackURL?: string | string[]
   }>
 }) {
-  const user = await getOptionalUser()
-
-  if (user) {
-    redirect('/dashboard')
-  }
-
   const { callbackURL } = await searchParams
   const safeCallbackURL = sanitizeCallbackURL(callbackURL)
 
