@@ -22,6 +22,7 @@ import type {
 const CHECK_IN_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CHECK_IN_CODE_ATTEMPTS = 20
 const CHECK_IN_CODE_LENGTH = 6
+const DUPLICATE_RSVP_MESSAGE = 'An RSVP already exists for this guest email.'
 const TRANSACTION_ATTEMPTS = 5
 export type PublicRsvpEvent = {
   id: string
@@ -129,6 +130,13 @@ function buildActivityMetadata(guestName: string, guestEmail: string) {
   }
 }
 
+function throwDuplicateRsvpError() {
+  throw new TRPCError({
+    code: 'CONFLICT',
+    message: DUPLICATE_RSVP_MESSAGE,
+  })
+}
+
 async function createActivityLog(
   tx: Prisma.TransactionClient,
   args: {
@@ -191,6 +199,57 @@ function assertCheckInAllowed(rsvp: { checkedInAt: Date | null; status: RsvpStat
       message: 'This RSVP has already been checked in.',
     })
   }
+}
+
+async function checkInRsvpOnce(tx: Prisma.TransactionClient, rsvpId: string) {
+  const checkedInAt = new Date()
+  const result = await tx.rsvp.updateMany({
+    where: {
+      id: rsvpId,
+      status: RsvpStatus.CONFIRMED,
+      checkedInAt: null,
+    },
+    data: {
+      checkedInAt,
+    },
+  })
+
+  if (result.count !== 1) {
+    const currentRsvp = await tx.rsvp.findUnique({
+      where: {
+        id: rsvpId,
+      },
+    })
+
+    if (!currentRsvp) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'RSVP not found.',
+      })
+    }
+
+    assertCheckInAllowed(currentRsvp)
+
+    throw new TRPCError({
+      code: 'CONFLICT',
+      message: 'This RSVP could not be checked in.',
+    })
+  }
+
+  const checkedInRsvp = await tx.rsvp.findUnique({
+    where: {
+      id: rsvpId,
+    },
+  })
+
+  if (!checkedInRsvp) {
+    throw new TRPCError({
+      code: 'NOT_FOUND',
+      message: 'RSVP not found.',
+    })
+  }
+
+  return checkedInRsvp
 }
 
 export async function getPublicEventByShareSlug(
@@ -261,11 +320,8 @@ export async function submitPublicRsvp(db: PrismaClient, input: SubmitRsvpInput)
         },
       })
 
-      if (existingRsvp?.status === RsvpStatus.CONFIRMED) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'A confirmed RSVP already exists for this guest email.',
-        })
+      if (existingRsvp) {
+        throwDuplicateRsvpError()
       }
 
       const confirmedRsvpCount = await tx.rsvp.count({
@@ -284,28 +340,15 @@ export async function submitPublicRsvp(db: PrismaClient, input: SubmitRsvpInput)
 
       const checkInCode = await generateUniqueCheckInCode(tx)
 
-      const rsvp = existingRsvp
-        ? await tx.rsvp.update({
-            where: {
-              id: existingRsvp.id,
-            },
-            data: {
-              guestName: input.name,
-              guestEmail: input.email,
-              status: RsvpStatus.CONFIRMED,
-              checkInCode,
-              checkedInAt: null,
-            },
-          })
-        : await tx.rsvp.create({
-            data: {
-              eventId: event.id,
-              guestName: input.name,
-              guestEmail: input.email,
-              status: RsvpStatus.CONFIRMED,
-              checkInCode,
-            },
-          })
+      const rsvp = await tx.rsvp.create({
+        data: {
+          eventId: event.id,
+          guestName: input.name,
+          guestEmail: input.email,
+          status: RsvpStatus.CONFIRMED,
+          checkInCode,
+        },
+      })
 
       await createActivityLog(tx, {
         eventId: event.id,
@@ -327,10 +370,7 @@ export async function submitPublicRsvp(db: PrismaClient, input: SubmitRsvpInput)
     })
   } catch (error) {
     if (hasUniqueConstraintTarget(error, ['eventId', 'guestEmail'])) {
-      throw new TRPCError({
-        code: 'CONFLICT',
-        message: 'A confirmed RSVP already exists for this guest email.',
-      })
+      throwDuplicateRsvpError()
     }
 
     throw error
@@ -378,7 +418,7 @@ export async function cancelRsvp(db: PrismaClient, organizerId: string, input: C
       },
       data: {
         status: RsvpStatus.CANCELLED,
-        checkInCode: null,
+        checkInCode: rsvp.checkedInAt ? rsvp.checkInCode : null,
         checkedInAt: null,
       },
     })
@@ -404,14 +444,7 @@ export async function checkInRsvp(db: PrismaClient, organizerId: string, input: 
 
     assertCheckInAllowed(rsvp)
 
-    const checkedInRsvp = await tx.rsvp.update({
-      where: {
-        id: rsvp.id,
-      },
-      data: {
-        checkedInAt: new Date(),
-      },
-    })
+    const checkedInRsvp = await checkInRsvpOnce(tx, rsvp.id)
 
     await createActivityLog(tx, {
       eventId: input.eventId,
@@ -453,14 +486,7 @@ export async function checkInRsvpByCode(
 
     assertCheckInAllowed(rsvp)
 
-    const checkedInRsvp = await tx.rsvp.update({
-      where: {
-        id: rsvp.id,
-      },
-      data: {
-        checkedInAt: new Date(),
-      },
-    })
+    const checkedInRsvp = await checkInRsvpOnce(tx, rsvp.id)
 
     await createActivityLog(tx, {
       eventId: input.eventId,

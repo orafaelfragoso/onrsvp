@@ -59,12 +59,12 @@ describe('rsvpsRouter', () => {
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 
-  it('re-confirms cancelled RSVPs and mints a fresh check-in code', async () => {
+  it('rejects duplicate RSVPs for the same email when the existing RSVP is cancelled', async () => {
     const organizer = await createUser()
     const event = await createEvent(organizer.id, {
       shareSlug: 'launch-party',
     })
-    const cancelledRsvp = await createRsvp(event.id, {
+    await createRsvp(event.id, {
       guestName: 'Grace Hopper',
       guestEmail: 'grace@example.com',
       status: RsvpStatus.CANCELLED,
@@ -72,15 +72,13 @@ describe('rsvpsRouter', () => {
     })
     const caller = await createCaller()
 
-    const rsvp = await caller.rsvps.submit({
-      shareSlug: event.shareSlug,
-      name: 'Grace Hopper',
-      email: 'grace@example.com',
-    })
-
-    expect(rsvp.id).toBe(cancelledRsvp.id)
-    expect(rsvp.status).toBe(RsvpStatus.CONFIRMED)
-    expect(rsvp.checkInCode).toMatch(/^[A-Z0-9]{6}$/)
+    await expect(
+      caller.rsvps.submit({
+        shareSlug: event.shareSlug,
+        name: 'Grace Hopper',
+        email: 'grace@example.com',
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 
   it('enforces capacity while allowing unlimited events when capacity is null', async () => {
@@ -180,6 +178,32 @@ describe('rsvpsRouter', () => {
         rsvpId: rsvp.id,
       }),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
+  })
+
+  it('keeps a used check-in code invalid after the RSVP is cancelled', async () => {
+    const organizer = await createUser()
+    const event = await createEvent(organizer.id)
+    const checkedInRsvp = await createRsvp(event.id, {
+      checkInCode: 'USED12',
+      checkedInAt: new Date('2026-06-01T18:30:00.000Z'),
+    })
+    const caller = await createCaller(organizer)
+
+    const cancelledRsvp = await caller.rsvps.cancel({
+      eventId: event.id,
+      rsvpId: checkedInRsvp.id,
+    })
+
+    expect(cancelledRsvp.status).toBe(RsvpStatus.CANCELLED)
+    expect(cancelledRsvp.checkInCode).toBe('USED12')
+    expect(cancelledRsvp.checkedInAt).toBeNull()
+
+    await expect(
+      caller.rsvps.checkInByCode({
+        eventId: event.id,
+        checkInCode: 'USED12',
+      }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
   })
 
   it('checks in by code when the event and code match', async () => {

@@ -111,9 +111,7 @@ describe('PublicRsvpPage', () => {
   })
 
   it('shows backend errors without leaving the form', async () => {
-    submitMock.mockRejectedValueOnce(
-      new Error('A confirmed RSVP already exists for this guest email.'),
-    )
+    submitMock.mockRejectedValueOnce(new Error('An RSVP already exists for this guest email.'))
 
     render(<PublicRsvpPage event={buildEvent()} />)
 
@@ -130,7 +128,7 @@ describe('PublicRsvpPage', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert').textContent).toContain(
-        'A confirmed RSVP already exists for this guest email.',
+        'An RSVP already exists for this guest email.',
       )
     })
   })
