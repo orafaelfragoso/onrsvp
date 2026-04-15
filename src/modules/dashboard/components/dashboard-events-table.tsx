@@ -23,6 +23,7 @@ import { formatEventDateTime } from '@/shared/lib/event-time'
 import { useTRPCClient } from '@/trpc/react'
 
 import { formatCapacityValue, getDashboardEventStatus } from '../lib/presentation'
+import { useOptimisticDashboardBreadcrumbs } from './dashboard-breadcrumbs'
 import { EventEditorDrawer } from './event-editor-drawer'
 import { StatusPill } from './status-pill'
 
@@ -96,6 +97,7 @@ export function DashboardEventsTable({
   const [pendingDeletionIds, setPendingDeletionIds] = useState<string[]>([])
   const currentDate = new Date(now)
   const events = initialEvents.filter((event) => !pendingDeletionIds.includes(event.id))
+  const setOptimisticBreadcrumbs = useOptimisticDashboardBreadcrumbs()
 
   useEffect(() => {
     setPendingDeletionIds((current) =>
@@ -113,11 +115,13 @@ export function DashboardEventsTable({
       ) : null}
 
       {events.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/70 bg-background/40 p-6">
-          <p className="font-medium text-foreground">No events yet</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Create your first event to manage RSVPs from the dashboard.
-          </p>
+        <div className="px-6 pb-6">
+          <div className="rounded-xl border border-dashed border-border/70 bg-background/40 p-6">
+            <p className="font-medium text-foreground">No events yet</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Create your first event to manage RSVPs from the dashboard.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -163,7 +167,18 @@ export function DashboardEventsTable({
                     <td className="px-6 py-4">
                       <div className="flex justify-end gap-2">
                         <Button
-                          render={<Link href={`/dashboard/events/${event.id}`} />}
+                          render={
+                            <Link
+                              href={`/dashboard/events/${event.id}`}
+                              onClick={() => {
+                                setOptimisticBreadcrumbs?.(`/dashboard/events/${event.id}`, [
+                                  { label: 'Dashboard', href: '/dashboard' },
+                                  { label: 'Events', href: '/dashboard/events' },
+                                  { label: event.title },
+                                ])
+                              }}
+                            />
+                          }
                           nativeButton={false}
                           variant="outline"
                           size="sm"

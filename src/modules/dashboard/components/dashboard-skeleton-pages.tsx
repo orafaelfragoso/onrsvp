@@ -1,3 +1,5 @@
+import { Skeleton } from '@/shared/components/ui/skeleton'
+
 function TopCards({ count = 3 }: { count?: number }) {
   const cardKeys = ['card-a', 'card-b', 'card-c', 'card-d'].slice(0, count)
 
@@ -28,6 +30,41 @@ function TallPanel() {
 
 function PageFrame({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+}
+
+function MetricCardSkeleton() {
+  return (
+    <div className="rounded-xl border border-border/60 bg-card/70">
+      <div className="space-y-3 p-6 pb-4">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-8 w-24" />
+      </div>
+      <div className="p-6 pt-0">
+        <Skeleton className="h-4 w-full" />
+      </div>
+    </div>
+  )
+}
+
+function EventDetailListSkeleton({ rows = 3 }: { rows?: number }) {
+  const rowKeys = Array.from({ length: rows }, (_, index) => `row-${index}`)
+
+  return (
+    <div className="flex flex-col gap-3">
+      {rowKeys.map((key) => (
+        <div key={key} className="rounded-xl border border-border/60 bg-background/40 p-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-44" />
+              <Skeleton className="h-4 w-36" />
+            </div>
+            <Skeleton className="h-3 w-16" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function DashboardOverviewSkeletonPage() {
@@ -71,13 +108,45 @@ export function DashboardActivityLogsSkeletonPage() {
 export function DashboardDetailSkeletonPage() {
   return (
     <PageFrame>
-      <TopCards />
-      <SplitPanels />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="min-h-[18rem] rounded-xl bg-muted/50" />
-        <div className="min-h-[18rem] rounded-xl bg-muted/50" />
+      <div className="rounded-xl border border-border/60 bg-card/70">
+        <div className="flex flex-col gap-4 p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+            <div className="flex flex-1 flex-col gap-3">
+              <Skeleton className="h-7 w-48" />
+              <Skeleton className="h-4 w-full max-w-xl" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-9 w-28" />
+              <Skeleton className="h-9 w-24" />
+            </div>
+          </div>
+        </div>
       </div>
-      <TallPanel />
+      <div className="grid gap-4 md:grid-cols-3">
+        <MetricCardSkeleton />
+        <MetricCardSkeleton />
+        <MetricCardSkeleton />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+        <div className="rounded-xl border border-border/60 bg-card/70">
+          <div className="space-y-3 p-6 pb-4">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+          <div className="p-6 pt-0">
+            <EventDetailListSkeleton />
+          </div>
+        </div>
+        <div className="rounded-xl border border-border/60 bg-card/70">
+          <div className="space-y-3 p-6 pb-4">
+            <Skeleton className="h-6 w-28" />
+            <Skeleton className="h-4 w-60" />
+          </div>
+          <div className="p-6 pt-0">
+            <EventDetailListSkeleton rows={2} />
+          </div>
+        </div>
+      </div>
     </PageFrame>
   )
 }

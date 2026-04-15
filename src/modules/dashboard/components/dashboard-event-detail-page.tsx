@@ -15,6 +15,7 @@ import {
   formatRelativeDate,
   formatRsvpStatus,
 } from '../lib/presentation'
+import { DashboardBreadcrumbSetter } from './dashboard-breadcrumbs'
 import { EventCheckInDrawer } from './event-check-in-drawer'
 import { EventEditorDrawer } from './event-editor-drawer'
 
@@ -37,6 +38,13 @@ export function DashboardEventDetailPage({ detail }: { detail: DashboardEventDet
 
   return (
     <div className="flex flex-1 flex-col gap-4 px-4 py-4 pt-0">
+      <DashboardBreadcrumbSetter
+        items={[
+          { label: 'Dashboard', href: '/dashboard' },
+          { label: 'Events', href: '/dashboard/events' },
+          { label: event.title },
+        ]}
+      />
       <Card className="border-border/60 bg-card/70">
         <CardHeader className="gap-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">

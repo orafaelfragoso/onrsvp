@@ -159,6 +159,15 @@ describe('DashboardEventsTable', () => {
     expect(screen.getByText('Investor breakfast')).toBeTruthy()
   })
 
+  it('keeps the empty state aligned with the card content padding', () => {
+    render(<DashboardEventsTable initialEvents={[]} now="2026-06-01T00:00:00.000Z" />)
+
+    const emptyStateWrapper = screen.getByText('No events yet').parentElement?.parentElement
+
+    expect(emptyStateWrapper?.classList.contains('px-6')).toBe(true)
+    expect(emptyStateWrapper?.classList.contains('pb-6')).toBe(true)
+  })
+
   it('opens an edit drawer with the event defaults', () => {
     render(<DashboardEventsTable initialEvents={[buildEvent()]} now="2026-06-01T00:00:00.000Z" />)
 

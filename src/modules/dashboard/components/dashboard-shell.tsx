@@ -1,10 +1,14 @@
 'use client'
 
+import { Fragment } from 'react'
 import { RiAddLine } from '@remixicon/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { AuthUser } from '@/modules/auth/lib/types'
-import { getDashboardPageMeta } from '@/modules/dashboard/lib/navigation'
+import {
+  getDashboardBreadcrumbs,
+  type DashboardBreadcrumbItem,
+} from '@/modules/dashboard/lib/navigation'
 import { AppSidebar } from '@/shared/components/app-sidebar'
 import {
   Breadcrumb,
@@ -18,13 +22,35 @@ import { Button } from '@/shared/components/ui/button'
 import { Separator } from '@/shared/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
 
+import {
+  DashboardBreadcrumbProvider,
+  useDashboardBreadcrumbItems,
+} from './dashboard-breadcrumbs'
 import { EventEditorDrawer } from './event-editor-drawer'
 
 export function DashboardShell({ user, children }: { user: AuthUser; children: React.ReactNode }) {
+  return (
+    <DashboardBreadcrumbProvider>
+      <DashboardShellContent user={user}>{children}</DashboardShellContent>
+    </DashboardBreadcrumbProvider>
+  )
+}
+
+function DashboardShellContent({
+  user,
+  children,
+}: {
+  user: AuthUser
+  children: React.ReactNode
+}) {
   const pathname = usePathname()
-  const meta = getDashboardPageMeta(pathname)
+  const breadcrumbContext = useDashboardBreadcrumbItems()
   const isOverview = pathname === '/dashboard'
   const showCreateEventAction = pathname === '/dashboard/events'
+  const breadcrumbItems: DashboardBreadcrumbItem[] =
+    breadcrumbContext?.items ??
+    breadcrumbContext?.optimisticItemsByPath[pathname] ??
+    getDashboardBreadcrumbs(pathname)
 
   return (
     <SidebarProvider>
@@ -39,19 +65,28 @@ export function DashboardShell({ user, children }: { user: AuthUser; children: R
             />
             <Breadcrumb>
               <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  {isOverview ? (
-                    <BreadcrumbPage>Dashboard</BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink render={<Link href="/dashboard" />}>Dashboard</BreadcrumbLink>
-                  )}
-                </BreadcrumbItem>
-                {!isOverview ? <BreadcrumbSeparator className="hidden md:block" /> : null}
-                {!isOverview ? (
-                  <BreadcrumbItem>
-                    <BreadcrumbPage>{meta.title}</BreadcrumbPage>
-                  </BreadcrumbItem>
-                ) : null}
+                {breadcrumbItems.map((item: DashboardBreadcrumbItem, index: number) => {
+                  const isLastItem = index === breadcrumbItems.length - 1
+
+                  return (
+                    <Fragment key={`${item.label}-${item.href ?? index}`}>
+                      <BreadcrumbItem className={index === 0 ? 'hidden md:block' : undefined}>
+                        {item.href && !isLastItem ? (
+                          <BreadcrumbLink render={<Link href={item.href} />}>
+                            {item.label}
+                          </BreadcrumbLink>
+                        ) : (
+                          <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                        )}
+                      </BreadcrumbItem>
+                      {!isLastItem ? (
+                        <BreadcrumbSeparator
+                          className={index === 0 && !isOverview ? 'hidden md:block' : undefined}
+                        />
+                      ) : null}
+                    </Fragment>
+                  )
+                })}
               </BreadcrumbList>
             </Breadcrumb>
           </div>

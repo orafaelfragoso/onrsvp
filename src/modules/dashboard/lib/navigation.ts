@@ -1,6 +1,11 @@
 import { RiCalendarEventLine, RiHome5Line } from '@remixicon/react'
 import type { Route } from 'next'
 
+export type DashboardBreadcrumbItem = {
+  label: string
+  href?: Route
+}
+
 export const DASHBOARD_HOME_LINK = {
   title: 'Home',
   href: '/dashboard' as Route,
@@ -14,6 +19,32 @@ export const DASHBOARD_EVENT_LINKS = [
     icon: RiCalendarEventLine,
   },
 ] as const
+
+export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumbItem[] {
+  if (pathname === '/dashboard') {
+    return [{ label: 'Dashboard' }]
+  }
+
+  if (pathname === '/dashboard/events') {
+    return [
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Events' },
+    ]
+  }
+
+  if (pathname.startsWith('/dashboard/events/')) {
+    return [
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Events', href: '/dashboard/events' },
+      { label: 'Event Details' },
+    ]
+  }
+
+  return [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Workspace' },
+  ]
+}
 
 export function getDashboardPageMeta(pathname: string) {
   if (pathname === '/dashboard') {
