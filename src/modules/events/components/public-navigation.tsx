@@ -17,9 +17,17 @@ export function PublicNavigation({ user }: { user: AuthUser | null }) {
         <NavigationMenu aria-label="Primary" className="w-full max-w-none">
           <NavigationMenuList className="w-full justify-between gap-4 py-4">
             <NavigationMenuItem>
-              <Link href="/" className="font-heading text-lg font-semibold tracking-tight">
-                OnRSVP
-              </Link>
+              <div className="flex items-center gap-4">
+                <Link href="/" className="font-heading text-lg font-semibold tracking-tight">
+                  OnRSVP
+                </Link>
+                <Link
+                  href="/"
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Home
+                </Link>
+              </div>
             </NavigationMenuItem>
 
             <NavigationMenuItem>

@@ -1,26 +1,24 @@
-import Link from 'next/link'
-
+import type { AuthUser } from '@/modules/auth/lib/types'
+import { PublicNavigation } from '@/modules/events/components/public-navigation'
 import type { PublicRsvpEvent } from '@/modules/rsvps/server/service'
-import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { formatCapacitySummary, formatRemainingCapacity } from '@/shared/lib/event-presentation'
 import { formatEventDateTime } from '@/shared/lib/event-time'
 
 import { PublicRsvpForm } from './public-rsvp-form'
 
-export function PublicRsvpPage({ event }: { event: PublicRsvpEvent }) {
+export function PublicRsvpPage({
+  event,
+  user,
+}: {
+  event: PublicRsvpEvent
+  user?: AuthUser | null
+}) {
   return (
     <main className="min-h-svh bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-6 md:px-10 md:py-10">
-        <header className="flex items-center justify-between gap-3">
-          <Link href="/" className="font-heading text-lg font-semibold tracking-tight">
-            OnRSVP
-          </Link>
-          <Button nativeButton={false} render={<Link href="/" />} size="sm" variant="ghost">
-            See all events
-          </Button>
-        </header>
+      <PublicNavigation user={user ?? null} />
 
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10 md:px-10 md:py-12">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,420px)] lg:items-start">
           <section className="space-y-6">
             <div className="space-y-3">
