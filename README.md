@@ -4,7 +4,7 @@ Organizer-first RSVP app built with Next.js App Router, React 19, TypeScript, Bu
 
 ## Deliverables
 
-- Deployed app: `TODO: add deployed URL`
+- Deployed app: `https://onrsvp.vercel.app/`
 - Demo organizer credentials:
   - Email: `admin@test.com`
   - Password: `12345678`

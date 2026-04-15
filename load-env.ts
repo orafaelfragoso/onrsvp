@@ -61,6 +61,12 @@ function loadEnv() {
     return
   }
 
+  // Vercel injects environment variables for build/runtime. Prefer platform envs there.
+  if (process.env.VERCEL === '1') {
+    globalWithMarker[LOAD_ENV_MARKER] = true
+    return
+  }
+
   const cwd = process.cwd()
   const initialKeys = new Set(Object.keys(process.env))
 
