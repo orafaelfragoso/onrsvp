@@ -64,9 +64,10 @@ export function LoginForm({
             />
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Welcome back</h1>
+                <h1 className="text-2xl font-bold">Welcome back to OnRSVP</h1>
                 <p className="text-balance text-muted-foreground">
-                  Sign in to manage events, guest lists, and RSVP operations.
+                  Sign in to track confirmations, manage guest lists, and keep every event running
+                  smoothly.
                 </p>
               </div>
               <form.Field name="email">
@@ -103,15 +104,7 @@ export function LoginForm({
               <form.Field name="password">
                 {(field) => (
                   <Field>
-                    <div className="flex items-center">
-                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                      <Link
-                        href="/auth/sign-in"
-                        className="ml-auto text-sm underline-offset-2 hover:underline"
-                      >
-                        Forgot your password?
-                      </Link>
-                    </div>
+                    <FieldLabel htmlFor={field.name}>Password</FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -139,22 +132,42 @@ export function LoginForm({
               </form.Field>
               <Field>
                 <Button type="submit" disabled={isPending}>
-                  Login
+                  Sign in
                 </Button>
                 <FieldError
                   errors={error ? [{ message: error }] : toFieldErrors(form.state.errors)}
                 />
               </Field>
               <FieldDescription className="text-center">
-                Don&apos;t have an account? <Link href={SIGN_UP_PATH}>Sign up</Link>
+                New here? <Link href={SIGN_UP_PATH}>Create an account</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
-          <div aria-hidden="true" className="hidden bg-muted md:block" />
+          <div className="hidden bg-muted p-8 md:flex md:flex-col md:justify-between">
+            <div className="space-y-4">
+              <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+                Event operations, without the spreadsheet
+              </p>
+              <div className="space-y-3">
+                <h2 className="text-3xl font-semibold tracking-tight text-balance">
+                  Keep every RSVP in motion from invite to check-in.
+                </h2>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  OnRSVP gives your team one place to publish events, watch responses come in, and
+                  stay organized on the day guests arrive.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              <p>Share RSVP pages that feel polished from the first click.</p>
+              <p>Track guest counts and capacity before they turn into surprises.</p>
+              <p>Move from planning to check-in with one clean dashboard.</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <Link href="/">Terms of Service</Link> and{' '}
+        By continuing, you agree to our <Link href="/">Terms of Service</Link> and{' '}
         <Link href="/">Privacy Policy</Link>.
       </FieldDescription>
     </div>

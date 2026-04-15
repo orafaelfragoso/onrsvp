@@ -21,11 +21,11 @@ export function EventsLandingPage({ events }: { events: PublicEventListItem[] })
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10 md:px-10 md:py-12">
         <section className="flex flex-col gap-3">
           <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Events worth showing up for
+            Discover events people actually want to attend
           </h1>
           <p className="max-w-3xl text-base text-muted-foreground text-pretty sm:text-lg">
-            Discover upcoming events, confirm your spot, and use the same platform organizers rely
-            on to run polished guest experiences.
+            Browse upcoming launches, dinners, and guest-list experiences. Reserve your spot in
+            seconds with the same RSVP flow hosts use to manage every guest behind the scenes.
           </p>
         </section>
 
@@ -33,9 +33,10 @@ export function EventsLandingPage({ events }: { events: PublicEventListItem[] })
           {events.length === 0 ? (
             <Card className="border-dashed">
               <CardHeader>
-                <CardTitle>No events are open yet</CardTitle>
+                <CardTitle>Nothing is live yet</CardTitle>
                 <CardDescription>
-                  Check back soon for new launches, dinners, and guest-list drops.
+                  New invites, launches, and RSVP openings will show up here as soon as organizers
+                  publish them.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -63,7 +64,7 @@ export function EventsLandingPage({ events }: { events: PublicEventListItem[] })
                         render={<Link href={`/rsvp/${event.shareSlug}`} />}
                         size="sm"
                       >
-                        RSVP now
+                        Reserve spot
                       </Button>
                     </CardFooter>
                   </Card>

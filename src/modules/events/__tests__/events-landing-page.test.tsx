@@ -96,7 +96,7 @@ describe('EventsLandingPage', () => {
 
     const eventsSection = screen.getByRole('region', { name: 'Upcoming events' })
     const eventLinks = within(eventsSection).getAllByRole('button', {
-      name: 'RSVP now',
+      name: 'Reserve spot',
     })
 
     expect(eventLinks).toHaveLength(2)
@@ -107,8 +107,8 @@ describe('EventsLandingPage', () => {
   it('renders an empty state when no future events are available', () => {
     render(<EventsLandingPage events={[]} />)
 
-    expect(screen.getByText('No events are open yet')).toBeTruthy()
-    expect(screen.queryByRole('link', { name: 'RSVP now' })).toBeNull()
+    expect(screen.getByText('Nothing is live yet')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Reserve spot' })).toBeNull()
   })
 
   it('toggles the landing page theme button to light mode', () => {

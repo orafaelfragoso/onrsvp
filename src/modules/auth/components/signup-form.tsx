@@ -65,9 +65,9 @@ export function SignupForm({
             />
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
+                <h1 className="text-2xl font-bold">Create your OnRSVP account</h1>
                 <p className="text-sm text-balance text-muted-foreground">
-                  Create an OnRSVP account to start managing events and RSVPs.
+                  Start publishing events, collecting RSVPs, and managing guests from one place.
                 </p>
               </div>
               <form.Field name="name">
@@ -132,8 +132,8 @@ export function SignupForm({
                         <FieldError errors={errors} />
                       ) : (
                         <FieldDescription>
-                          We&apos;ll use this to contact you. We will not share your email with
-                          anyone else.
+                          We&apos;ll use this for your account and won&apos;t share it with anyone
+                          else.
                         </FieldDescription>
                       )}
                     </Field>
@@ -169,7 +169,9 @@ export function SignupForm({
                       {errors.length > 0 ? (
                         <FieldError errors={errors} />
                       ) : (
-                        <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+                        <FieldDescription>
+                          Use at least 8 characters so your account stays protected.
+                        </FieldDescription>
                       )}
                     </Field>
                   )
@@ -206,22 +208,42 @@ export function SignupForm({
               </form.Field>
               <Field>
                 <Button type="submit" disabled={isPending}>
-                  Create Account
+                  Create account
                 </Button>
                 <FieldError
                   errors={error ? [{ message: error }] : toFieldErrors(form.state.errors)}
                 />
               </Field>
               <FieldDescription className="text-center">
-                Already have an account? <Link href={SIGN_IN_PATH}>Sign in</Link>
+                Already using OnRSVP? <Link href={SIGN_IN_PATH}>Sign in</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
-          <div aria-hidden="true" className="hidden bg-muted md:block" />
+          <div className="hidden bg-muted p-8 md:flex md:flex-col md:justify-between">
+            <div className="space-y-4">
+              <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+                Built for hosts who care about the details
+              </p>
+              <div className="space-y-3">
+                <h2 className="text-3xl font-semibold tracking-tight text-balance">
+                  Launch your next event with a clearer RSVP flow.
+                </h2>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Create your account to manage invites, monitor responses, and keep your guest list
+                  organized before doors open.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              <p>Publish event pages guests can understand at a glance.</p>
+              <p>See confirmations and remaining capacity without manual follow-up.</p>
+              <p>Give your team one dependable place to work on event day.</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <Link href="/">Terms of Service</Link> and{' '}
+        By continuing, you agree to our <Link href="/">Terms of Service</Link> and{' '}
         <Link href="/">Privacy Policy</Link>.
       </FieldDescription>
     </div>
