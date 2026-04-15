@@ -1,7 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useRef, useState, useTransition } from 'react'
 
 import { checkInByCodeSchema } from '@/modules/rsvps/lib/schemas'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert'

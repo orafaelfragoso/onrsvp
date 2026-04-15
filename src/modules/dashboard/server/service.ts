@@ -57,15 +57,6 @@ export type DashboardEventDetail = {
   recentActivity: DashboardActivityItem[]
 }
 
-type DashboardEventEditorData = {
-  title: string
-  description: string
-  startsAt: Date
-  timezone: string
-  location: string
-  capacity: number | null
-}
-
 function isNotFoundError(error: unknown) {
   return error instanceof TRPCError && error.code === 'NOT_FOUND'
 }
@@ -309,31 +300,6 @@ export async function getDashboardEventDetail(
       event,
       recentRsvps,
       recentActivity: recentActivityRaw.map(mapActivityItem),
-    }
-  } catch (error) {
-    if (isNotFoundError(error)) {
-      return null
-    }
-
-    throw error
-  }
-}
-
-export async function getDashboardEventEditorData(
-  db: PrismaClient,
-  organizerId: string,
-  eventId: string,
-): Promise<DashboardEventEditorData | null> {
-  try {
-    const event = await getEventByIdForOrganizer(db, organizerId, eventId)
-
-    return {
-      title: event.title,
-      description: event.description,
-      startsAt: event.startsAt,
-      timezone: event.timezone,
-      location: event.location,
-      capacity: event.capacity,
     }
   } catch (error) {
     if (isNotFoundError(error)) {

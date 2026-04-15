@@ -4,29 +4,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { EventForm } from '@/modules/dashboard/components/event-form'
 
-const { createMock, updateMock, router } = vi.hoisted(() => ({
+const { createMock, updateMock } = vi.hoisted(() => ({
   createMock: vi.fn(),
   updateMock: vi.fn(),
-  router: {
-    push: vi.fn(),
-    refresh: vi.fn(),
-  },
-}))
-
-vi.mock('next/link', () => ({
-  default: ({
-    children,
-    href,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
-}))
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => router,
 }))
 
 vi.mock('@/trpc/react', () => ({
@@ -61,11 +41,13 @@ describe('EventForm', () => {
   })
 
   it('submits create payloads and redirects on success', async () => {
+    const onSuccess = vi.fn()
+
     createMock.mockResolvedValueOnce({
       id: 'evt_created',
     })
 
-    render(<EventForm mode="create" />)
+    render(<EventForm mode="create" onSuccess={onSuccess} />)
 
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Launch dinner' },
@@ -99,12 +81,13 @@ describe('EventForm', () => {
         location: 'Sao Paulo, SP',
         capacity: 24,
       })
-      expect(router.push).toHaveBeenCalledWith('/dashboard/events/evt_created')
-      expect(router.refresh).toHaveBeenCalledTimes(1)
+      expect(onSuccess).toHaveBeenCalledWith('evt_created')
     })
   })
 
   it('submits edit payloads and preserves null capacity', async () => {
+    const onSuccess = vi.fn()
+
     updateMock.mockResolvedValueOnce({
       id: 'evt_123',
     })
@@ -113,6 +96,7 @@ describe('EventForm', () => {
       <EventForm
         mode="edit"
         eventId="evt_123"
+        onSuccess={onSuccess}
         defaults={{
           title: 'Existing event',
           description: 'Current description.',
@@ -142,7 +126,7 @@ describe('EventForm', () => {
         location: 'Rio de Janeiro, RJ',
         capacity: null,
       })
-      expect(router.push).toHaveBeenCalledWith('/dashboard/events/evt_123')
+      expect(onSuccess).toHaveBeenCalledWith('evt_123')
     })
   })
 

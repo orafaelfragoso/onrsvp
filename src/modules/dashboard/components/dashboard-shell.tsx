@@ -18,6 +18,8 @@ import { Button } from '@/shared/components/ui/button'
 import { Separator } from '@/shared/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
 
+import { EventEditorDrawer } from './event-editor-drawer'
+
 export function DashboardShell({ user, children }: { user: AuthUser; children: React.ReactNode }) {
   const pathname = usePathname()
   const meta = getDashboardPageMeta(pathname)
@@ -55,10 +57,15 @@ export function DashboardShell({ user, children }: { user: AuthUser; children: R
           </div>
           {showCreateEventAction ? (
             <div className="ml-auto px-3">
-              <Button render={<Link href="/dashboard/events/new" />} nativeButton={false} size="sm">
-                <RiAddLine data-icon="inline-start" />
-                Create Event
-              </Button>
+              <EventEditorDrawer
+                mode="create"
+                trigger={
+                  <Button size="sm">
+                    <RiAddLine data-icon="inline-start" />
+                    Create Event
+                  </Button>
+                }
+              />
             </div>
           ) : null}
         </header>

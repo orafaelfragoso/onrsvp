@@ -41,7 +41,9 @@ describe('EventCheckInDrawer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Check in guest' }))
 
-    expect(screen.getByText(/Enter the RSVP code from Launch dinner's public confirmation page/)).toBeTruthy()
+    expect(
+      screen.getByText(/Enter the RSVP code from Launch dinner's public confirmation page/),
+    ).toBeTruthy()
 
     fireEvent.change(screen.getByLabelText('RSVP code'), {
       target: { value: ' abc123 ' },

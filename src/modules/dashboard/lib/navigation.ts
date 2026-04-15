@@ -32,22 +32,6 @@ export function getDashboardPageMeta(pathname: string) {
     }
   }
 
-  if (pathname === '/dashboard/events/new') {
-    return {
-      eyebrow: 'Events',
-      title: 'New Event',
-      description: 'Draft and prepare event setup before publishing.',
-    }
-  }
-
-  if (pathname.match(/^\/dashboard\/events\/[^/]+\/edit$/)) {
-    return {
-      eyebrow: 'Events',
-      title: 'Edit Event',
-      description: 'Update event details, timing, and capacity.',
-    }
-  }
-
   if (pathname.startsWith('/dashboard/events/')) {
     return {
       eyebrow: 'Events',

@@ -1,24 +1,35 @@
 // @vitest-environment jsdom
 
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import { DashboardEventDetailPage } from '@/modules/dashboard/components/dashboard-event-detail-page'
 import type { DashboardEventDetail } from '@/modules/dashboard/server/service'
+
+const { router } = vi.hoisted(() => ({
+  router: {
+    refresh: vi.fn(),
+  },
+}))
 
 vi.mock('@/modules/dashboard/components/event-check-in-drawer', () => ({
   EventCheckInDrawer: () => <button type="button">Check in guest</button>,
 }))
 
-vi.mock('next/link', () => ({
-  default: ({
-    children,
-    href,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+}))
+
+vi.mock('@/trpc/react', () => ({
+  useTRPCClient: () => ({
+    events: {
+      create: {
+        mutate: vi.fn(),
+      },
+      update: {
+        mutate: vi.fn(),
+      },
+    },
+  }),
 }))
 
 function buildDetail(overrides: Partial<DashboardEventDetail> = {}): DashboardEventDetail {
@@ -70,6 +81,10 @@ function buildDetail(overrides: Partial<DashboardEventDetail> = {}): DashboardEv
 }
 
 describe('DashboardEventDetailPage', () => {
+  afterEach(() => {
+    vi.clearAllMocks()
+  })
+
   it('renders summary cards and backend-backed lists', () => {
     render(<DashboardEventDetailPage detail={buildDetail()} />)
 
@@ -78,9 +93,6 @@ describe('DashboardEventDetailPage', () => {
     expect(screen.getByText('4 total')).toBeTruthy()
     expect(screen.getByText('Ada Lovelace')).toBeTruthy()
     expect(screen.getAllByText('RSVP confirmed')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'Edit Event' }).getAttribute('href')).toBe(
-      '/dashboard/events/evt_1/edit',
-    )
     expect(screen.getByRole('button', { name: 'Check in guest' })).toBeTruthy()
   })
 
@@ -96,5 +108,14 @@ describe('DashboardEventDetailPage', () => {
 
     expect(screen.getByText('No RSVPs yet')).toBeTruthy()
     expect(screen.getByText('No activity yet')).toBeTruthy()
+  })
+
+  it('opens the edit drawer from the detail page', () => {
+    render(<DashboardEventDetailPage detail={buildDetail()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Event' }))
+
+    expect(screen.getByText('Edit event')).toBeTruthy()
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Launch dinner')
   })
 })

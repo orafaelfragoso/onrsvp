@@ -2,9 +2,7 @@ import { buildSignInRedirectURL, sanitizeCallbackURL } from '@/modules/auth/lib/
 
 describe('sanitizeCallbackURL', () => {
   it('accepts internal absolute paths', () => {
-    expect(sanitizeCallbackURL('/dashboard/events/new?draft=true')).toBe(
-      '/dashboard/events/new?draft=true',
-    )
+    expect(sanitizeCallbackURL('/dashboard/events?draft=true')).toBe('/dashboard/events?draft=true')
   })
 
   it('rejects external urls and protocol-relative urls', () => {
@@ -15,8 +13,8 @@ describe('sanitizeCallbackURL', () => {
 
 describe('buildSignInRedirectURL', () => {
   it('preserves a safe callback in the sign-in redirect url', () => {
-    expect(buildSignInRedirectURL('/dashboard/events/new?draft=true')).toBe(
-      '/auth/sign-in?callbackURL=%2Fdashboard%2Fevents%2Fnew%3Fdraft%3Dtrue',
+    expect(buildSignInRedirectURL('/dashboard/events?draft=true')).toBe(
+      '/auth/sign-in?callbackURL=%2Fdashboard%2Fevents%3Fdraft%3Dtrue',
     )
   })
 })

@@ -45,12 +45,12 @@ describe('useSignIn', () => {
         email: 'alex@onrsvp.com',
         password: 'password123',
         rememberMe: true,
-        callbackURL: '/dashboard/events/new',
+        callbackURL: '/dashboard/events',
       })
     })
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/dashboard/events/new')
+      expect(router.replace).toHaveBeenCalledWith('/dashboard/events')
       expect(router.refresh).toHaveBeenCalledTimes(1)
     })
   })

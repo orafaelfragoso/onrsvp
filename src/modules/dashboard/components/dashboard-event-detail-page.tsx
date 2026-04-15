@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import type { DashboardEventDetail } from '@/modules/dashboard/server/service'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -18,6 +16,7 @@ import {
   formatRsvpStatus,
 } from '../lib/presentation'
 import { EventCheckInDrawer } from './event-check-in-drawer'
+import { EventEditorDrawer } from './event-editor-drawer'
 
 function DetailMetricCard({ label, value, note }: { label: string; value: string; note: string }) {
   return (
@@ -47,13 +46,16 @@ export function DashboardEventDetailPage({ detail }: { detail: DashboardEventDet
             </div>
             <div className="flex flex-wrap gap-2">
               <EventCheckInDrawer eventId={event.id} eventTitle={event.title} />
-              <Button
-                render={<Link href={`/dashboard/events/${event.id}/edit`} />}
-                nativeButton={false}
-                variant="outline"
-              >
-                Edit Event
-              </Button>
+              <EventEditorDrawer
+                mode="edit"
+                eventId={event.id}
+                defaults={event}
+                trigger={
+                  <Button variant="outline" type="button">
+                    Edit Event
+                  </Button>
+                }
+              />
             </div>
           </div>
         </CardHeader>

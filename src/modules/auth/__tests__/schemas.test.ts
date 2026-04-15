@@ -6,14 +6,14 @@ describe('signInSchema', () => {
       email: 'Host@OnRSVP.com ',
       password: 'password123',
       rememberMe: true,
-      callbackURL: '/dashboard/events/new',
+      callbackURL: '/dashboard/events',
     })
 
     expect(result).toEqual({
       email: 'host@onrsvp.com',
       password: 'password123',
       rememberMe: true,
-      callbackURL: '/dashboard/events/new',
+      callbackURL: '/dashboard/events',
     })
   })
 

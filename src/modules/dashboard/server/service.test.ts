@@ -2,11 +2,7 @@ import { ActivityAction, RsvpStatus } from '@prisma/client'
 
 import { prisma } from '@/shared/db/client'
 
-import {
-  getDashboardEventDetail,
-  getDashboardEventEditorData,
-  getDashboardOverview,
-} from './service'
+import { getDashboardEventDetail, getDashboardOverview } from './service'
 
 describe('dashboard service', () => {
   beforeEach(async () => {
@@ -105,7 +101,7 @@ describe('dashboard service', () => {
     ])
   })
 
-  it('returns event detail data and null for unauthorized editor access', async () => {
+  it('returns event detail data and null for unauthorized detail access', async () => {
     const organizer = await createUser()
     const intruder = await createUser()
     const event = await createEvent(organizer.id, {
@@ -124,7 +120,7 @@ describe('dashboard service', () => {
     })
 
     const detail = await getDashboardEventDetail(prisma, organizer.id, event.id)
-    const intruderEditor = await getDashboardEventEditorData(prisma, intruder.id, event.id)
+    const intruderDetail = await getDashboardEventDetail(prisma, intruder.id, event.id)
 
     expect(detail).not.toBeNull()
     expect(detail?.event.counts).toEqual({
@@ -134,6 +130,6 @@ describe('dashboard service', () => {
       checkedInRsvps: 0,
     })
     expect(detail?.recentActivity[0]?.id).toBe(activityLog.id)
-    expect(intruderEditor).toBeNull()
+    expect(intruderDetail).toBeNull()
   })
 })

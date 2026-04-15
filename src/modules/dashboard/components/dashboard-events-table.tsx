@@ -23,6 +23,7 @@ import { formatEventDateTime } from '@/shared/lib/event-time'
 import { useTRPCClient } from '@/trpc/react'
 
 import { formatCapacityValue, getDashboardEventStatus } from '../lib/presentation'
+import { EventEditorDrawer } from './event-editor-drawer'
 import { StatusPill } from './status-pill'
 
 function DeleteEventButton({
@@ -170,15 +171,17 @@ export function DashboardEventsTable({
                           <RiEyeLine data-icon="inline-start" />
                           View
                         </Button>
-                        <Button
-                          render={<Link href={`/dashboard/events/${event.id}/edit`} />}
-                          nativeButton={false}
-                          variant="outline"
-                          size="sm"
-                        >
-                          <RiEditLine data-icon="inline-start" />
-                          Edit
-                        </Button>
+                        <EventEditorDrawer
+                          mode="edit"
+                          eventId={event.id}
+                          defaults={event}
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <RiEditLine data-icon="inline-start" />
+                              Edit
+                            </Button>
+                          }
+                        />
                         <DeleteEventButton
                           event={event}
                           onDeleteStart={(eventId) => {

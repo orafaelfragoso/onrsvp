@@ -5,8 +5,10 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { DashboardEventsTable } from '@/modules/dashboard/components/dashboard-events-table'
 import type { DashboardEventsListItem } from '@/modules/dashboard/server/service'
 
-const { deleteMock, router } = vi.hoisted(() => ({
+const { createMock, deleteMock, updateMock, router } = vi.hoisted(() => ({
+  createMock: vi.fn(),
   deleteMock: vi.fn(),
+  updateMock: vi.fn(),
   router: {
     refresh: vi.fn(),
   },
@@ -31,8 +33,14 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/trpc/react', () => ({
   useTRPCClient: () => ({
     events: {
+      create: {
+        mutate: createMock,
+      },
       delete: {
         mutate: deleteMock,
+      },
+      update: {
+        mutate: updateMock,
       },
     },
   }),
@@ -149,5 +157,46 @@ describe('DashboardEventsTable', () => {
 
     expect(screen.queryByText('Launch dinner')).toBeNull()
     expect(screen.getByText('Investor breakfast')).toBeTruthy()
+  })
+
+  it('opens an edit drawer with the event defaults', () => {
+    render(<DashboardEventsTable initialEvents={[buildEvent()]} now="2026-06-01T00:00:00.000Z" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+
+    expect(screen.getByText('Edit event')).toBeTruthy()
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Launch dinner')
+    expect((screen.getByLabelText('Location') as HTMLInputElement).value).toBe('Sao Paulo, SP')
+  })
+
+  it('closes the edit drawer and refreshes after a successful save', async () => {
+    updateMock.mockResolvedValueOnce({
+      id: 'evt_1',
+    })
+
+    render(<DashboardEventsTable initialEvents={[buildEvent()]} now="2026-06-01T00:00:00.000Z" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'Updated dinner' },
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    })
+
+    await waitFor(() => {
+      expect(updateMock).toHaveBeenCalledWith({
+        eventId: 'evt_1',
+        title: 'Updated dinner',
+        description: 'Invite-only dinner.',
+        startsAt: new Date('2026-06-10T19:00:00.000Z'),
+        timezone: 'America/Sao_Paulo',
+        location: 'Sao Paulo, SP',
+        capacity: 20,
+      })
+      expect(router.refresh).toHaveBeenCalledTimes(1)
+      expect(screen.queryByText('Edit event')).toBeNull()
+    })
   })
 })
