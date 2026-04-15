@@ -7,7 +7,7 @@
     "build": "next build",
     "postinstall": "prisma generate",
     "start": "next start",
-    "typecheck": "bunx tsc --noEmit",
+    "typecheck": "bunx next typegen && bunx tsc --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "bun run test:prepare && vitest run",
