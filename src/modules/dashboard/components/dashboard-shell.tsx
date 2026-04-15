@@ -1,13 +1,13 @@
 'use client'
 
-import { Fragment } from 'react'
 import { RiAddLine } from '@remixicon/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Fragment } from 'react'
 import type { AuthUser } from '@/modules/auth/lib/types'
 import {
-  getDashboardBreadcrumbs,
   type DashboardBreadcrumbItem,
+  getDashboardBreadcrumbs,
 } from '@/modules/dashboard/lib/navigation'
 import { AppSidebar } from '@/shared/components/app-sidebar'
 import {
@@ -22,10 +22,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Separator } from '@/shared/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
 
-import {
-  DashboardBreadcrumbProvider,
-  useDashboardBreadcrumbItems,
-} from './dashboard-breadcrumbs'
+import { DashboardBreadcrumbProvider, useDashboardBreadcrumbItems } from './dashboard-breadcrumbs'
 import { EventEditorDrawer } from './event-editor-drawer'
 
 export function DashboardShell({ user, children }: { user: AuthUser; children: React.ReactNode }) {
@@ -36,13 +33,7 @@ export function DashboardShell({ user, children }: { user: AuthUser; children: R
   )
 }
 
-function DashboardShellContent({
-  user,
-  children,
-}: {
-  user: AuthUser
-  children: React.ReactNode
-}) {
+function DashboardShellContent({ user, children }: { user: AuthUser; children: React.ReactNode }) {
   const pathname = usePathname()
   const breadcrumbContext = useDashboardBreadcrumbItems()
   const isOverview = pathname === '/dashboard'

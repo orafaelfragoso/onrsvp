@@ -80,9 +80,9 @@ describe('PublicRsvpPage', () => {
     expect(screen.queryByText('Event details')).toBeNull()
     expect(screen.getByText('Sao Paulo, SP')).toBeTruthy()
     expect(screen.getAllByText('6 seats left')).toHaveLength(2)
-    expect(screen.getByRole('progressbar', { name: '6 seats left' }).getAttribute('aria-valuenow')).toBe(
-      '40',
-    )
+    expect(
+      screen.getByRole('progressbar', { name: '6 seats left' }).getAttribute('aria-valuenow'),
+    ).toBe('40')
     expect(
       screen.queryByText(
         'Use the same guest name and email you want tied to the event check-in record.',

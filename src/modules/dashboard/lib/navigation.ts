@@ -26,10 +26,7 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumbIt
   }
 
   if (pathname === '/dashboard/events') {
-    return [
-      { label: 'Dashboard', href: '/dashboard' },
-      { label: 'Events' },
-    ]
+    return [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Events' }]
   }
 
   if (pathname.startsWith('/dashboard/events/')) {
@@ -40,10 +37,7 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumbIt
     ]
   }
 
-  return [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Workspace' },
-  ]
+  return [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Workspace' }]
 }
 
 export function getDashboardPageMeta(pathname: string) {

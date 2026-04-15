@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { DashboardBreadcrumbItem } from '@/modules/dashboard/lib/navigation'
 
@@ -56,7 +56,15 @@ export function useDashboardBreadcrumbItems() {
 export function DashboardBreadcrumbSetter({ items }: { items: DashboardBreadcrumbItem[] }) {
   const context = useDashboardBreadcrumbItems()
   const signature = items.map((item) => `${item.label}:${item.href ?? ''}`).join('|')
-  const stableItems = useMemo(() => items, [signature])
+  const stableItemsRef = useRef<{ signature: string; items: DashboardBreadcrumbItem[] } | null>(
+    null,
+  )
+
+  if (stableItemsRef.current?.signature !== signature) {
+    stableItemsRef.current = { signature, items }
+  }
+
+  const stableItems = stableItemsRef.current.items
 
   useEffect(() => {
     if (!context) {
