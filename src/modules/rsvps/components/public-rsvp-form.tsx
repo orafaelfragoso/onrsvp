@@ -16,7 +16,8 @@ import {
   FieldLabel,
 } from '@/shared/components/ui/field'
 import { Input } from '@/shared/components/ui/input'
-import { formatCapacitySummary } from '@/shared/lib/event-presentation'
+import { Progress, ProgressLabel } from '@/shared/components/ui/progress'
+import { formatCapacitySummary, formatRemainingCapacity } from '@/shared/lib/event-presentation'
 import { useTRPCClient } from '@/trpc/react'
 
 function toFieldErrors(errors: unknown[] | null | undefined) {
@@ -54,6 +55,10 @@ export function PublicRsvpForm({ event }: { event: PublicRsvpEvent }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const inFlightRef = useRef<Promise<PublicRsvpSubmission | undefined> | null>(null)
   const isFull = event.remainingCapacity === 0
+  const confirmedSeatsProgress =
+    event.capacity && event.remainingCapacity !== null
+      ? Math.max(0, Math.min(100, (event.confirmedRsvpCount / event.capacity) * 100))
+      : 0
   const form = useForm({
     defaultValues: {
       shareSlug: event.shareSlug,
@@ -137,11 +142,22 @@ export function PublicRsvpForm({ event }: { event: PublicRsvpEvent }) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="gap-4">
         <CardTitle>Reserve your spot</CardTitle>
-        <FieldDescription>
-          {formatCapacitySummary(event.confirmedRsvpCount, event.capacity, event.remainingCapacity)}
-        </FieldDescription>
+        <div className="rounded-lg border border-border/60 bg-muted/20 p-4">
+          <Progress aria-label="Seats remaining" className="gap-2" value={confirmedSeatsProgress}>
+            <ProgressLabel className="text-foreground">
+              {formatRemainingCapacity(event.remainingCapacity)}
+            </ProgressLabel>
+            <div className="ml-auto text-sm text-muted-foreground tabular-nums">
+              {formatCapacitySummary(
+                event.confirmedRsvpCount,
+                event.capacity,
+                event.remainingCapacity,
+              )}
+            </div>
+          </Progress>
+        </div>
       </CardHeader>
       <CardContent>
         <form
@@ -218,16 +234,6 @@ export function PublicRsvpForm({ event }: { event: PublicRsvpEvent }) {
               )}
             </form.Field>
             <Field>
-              {isFull ? (
-                <FieldDescription>
-                  This event has reached capacity. You can still review the details, but new RSVPs
-                  are closed for now.
-                </FieldDescription>
-              ) : (
-                <FieldDescription>
-                  Use the same guest name and email you want tied to the event check-in record.
-                </FieldDescription>
-              )}
               <Button disabled={isFull || isSubmitting || isTransitionPending} type="submit">
                 {isSubmitting || isTransitionPending ? 'Confirming...' : 'Confirm RSVP'}
               </Button>

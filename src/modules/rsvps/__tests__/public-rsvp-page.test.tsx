@@ -76,9 +76,18 @@ describe('PublicRsvpPage', () => {
     render(<PublicRsvpPage event={buildEvent()} />)
 
     expect(screen.getByText('Launch Night')).toBeTruthy()
-    expect(screen.getByText('Event details')).toBeTruthy()
+    expect(screen.queryByText('Public RSVP')).toBeNull()
+    expect(screen.queryByText('Event details')).toBeNull()
     expect(screen.getByText('Sao Paulo, SP')).toBeTruthy()
-    expect(screen.getByText('6 seats left')).toBeTruthy()
+    expect(screen.getAllByText('6 seats left')).toHaveLength(2)
+    expect(screen.getByRole('progressbar', { name: '6 seats left' }).getAttribute('aria-valuenow')).toBe(
+      '40',
+    )
+    expect(
+      screen.queryByText(
+        'Use the same guest name and email you want tied to the event check-in record.',
+      ),
+    ).toBeNull()
     expect(screen.getAllByText('4 of 10 confirmed')).toHaveLength(2)
   })
 
@@ -143,7 +152,7 @@ describe('PublicRsvpPage', () => {
       />,
     )
 
-    expect(screen.getByText('Fully booked')).toBeTruthy()
+    expect(screen.getAllByText('Fully booked')).toHaveLength(2)
     expect(
       (screen.getByRole('button', { name: 'Confirm RSVP' }) as HTMLButtonElement).disabled,
     ).toBe(true)
